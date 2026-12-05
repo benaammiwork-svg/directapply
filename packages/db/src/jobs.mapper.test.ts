@@ -15,6 +15,7 @@ const baseRow: JobListRow = {
   apply_url: "https://example.com/careers/software-engineer",
   location_raw: "Remote (Worldwide)",
   remote_scope: "worldwide",
+  first_seen_at: "2026-01-04T12:00:00.000Z",
 };
 
 describe("mapOpenJob", () => {

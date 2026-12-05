@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Inbox, Info, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Inbox, Info, SearchX, TriangleAlert } from "lucide-react";
 
-import type { JobListItem } from "@directapply/db/jobs";
-import { listOpenJobs } from "@directapply/db/jobs";
+import type {
+  CompanyOption,
+  JobListItem,
+  JobsQuery,
+} from "@directapply/db/jobs";
+import { countOpenJobs, listOpenJobs, listVisibleCompanies } from "@directapply/db/jobs";
 
 import { JobsBoard } from "@/components/jobs/jobs-board";
+import { JobsFilters } from "@/components/jobs/jobs-filters";
+import {
+  hasActiveFilters,
+  parseJobFilters,
+  resolveSelectedJobId,
+  type JobSearchParams,
+} from "@/components/jobs/job-query";
 import { LogoMark, Wordmark } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
@@ -14,15 +25,50 @@ export const metadata: Metadata = {
   title: "Open jobs",
 };
 
-export default async function JobsPage() {
+type JobsPageProps = {
+  searchParams: Promise<JobSearchParams>;
+};
+
+export default async function JobsPage({ searchParams }: JobsPageProps) {
+  const rawSearchParams = await searchParams;
   let jobs: JobListItem[] = [];
+  let companies: CompanyOption[] = [];
+  let totalCount = 0;
   let loadFailed = false;
 
   try {
-    jobs = await listOpenJobs();
+    [companies, totalCount] = await Promise.all([
+      listVisibleCompanies(),
+      countOpenJobs(),
+    ]);
   } catch {
     loadFailed = true;
   }
+
+  const filters = parseJobFilters(
+    rawSearchParams,
+    companies.map((company) => company.id),
+  );
+  const activeFilters = hasActiveFilters(filters);
+
+  if (!loadFailed) {
+    const jobsQuery: JobsQuery = {};
+    if (filters.q) jobsQuery.q = filters.q;
+    if (filters.scope) jobsQuery.scope = filters.scope;
+    if (filters.companyId) jobsQuery.companyId = filters.companyId;
+
+    try {
+      jobs = await listOpenJobs(jobsQuery);
+    } catch {
+      loadFailed = true;
+    }
+  }
+
+  const selectedJobId = resolveSelectedJobId(
+    jobs.map((job) => job.id),
+    filters.jobId,
+  );
+  const boardKey = `${filters.q}|${filters.scope ?? ""}|${filters.companyId ?? ""}`;
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface/40">
@@ -38,7 +84,7 @@ export default async function JobsPage() {
           </Link>
           <Link
             href="/"
-            className="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
+            className="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
           >
             <ArrowLeft
               className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
@@ -96,17 +142,27 @@ export default async function JobsPage() {
                   Straight from verified company career pages.
                 </p>
               </div>
-              {!loadFailed && jobs.length > 0 ? (
-                <p className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-soft sm:justify-end sm:text-right">
+              {!loadFailed && totalCount > 0 ? (
+                <p
+                  aria-live="polite"
+                  className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-soft sm:justify-end sm:text-right"
+                >
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-brand"
                   />
-                  {jobs.length} {jobs.length === 1 ? "role" : "roles"} from
-                  verified companies
+                  {activeFilters
+                    ? `${jobs.length} of ${totalCount}`
+                    : totalCount}{" "}
+                  {totalCount === 1 ? "role" : "roles"} from verified
+                  companies
                 </p>
               ) : null}
             </div>
+
+            {!loadFailed && totalCount > 0 ? (
+              <JobsFilters filters={filters} companies={companies} />
+            ) : null}
 
             {loadFailed ? (
               <StateCard
@@ -114,18 +170,53 @@ export default async function JobsPage() {
                 title={"We couldn't load jobs."}
                 description="Please try again later."
               />
+            ) : totalCount === 0 ? (
+              activeFilters ? (
+                <FilteredEmptyState />
+              ) : (
+                <StateCard
+                  tone="empty"
+                  title="No open jobs right now."
+                  description="Check back soon for new roles."
+                />
+              )
             ) : jobs.length === 0 ? (
-              <StateCard
-                tone="empty"
-                title="No open jobs right now."
-                description="Check back soon for new roles."
-              />
+              <FilteredEmptyState />
             ) : (
-              <JobsBoard jobs={jobs} />
+              <JobsBoard
+                key={boardKey}
+                jobs={jobs}
+                initialSelectedJobId={selectedJobId}
+              />
             )}
           </section>
         </div>
       </main>
+    </div>
+  );
+}
+
+function FilteredEmptyState() {
+  return (
+    <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(10,18,34,0.03)] sm:p-6">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-ink-soft">
+        <SearchX className="size-4.5" aria-hidden="true" />
+      </span>
+      <div>
+        <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
+          No roles match these filters.
+        </h2>
+        <p className="mt-1 text-[13px] leading-6 text-ink-soft">
+          Try a different search, or{" "}
+          <a
+            href="/jobs"
+            className="font-medium text-brand-strong underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brand focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
+          >
+            clear the filters
+          </a>{" "}
+          to see every open role.
+        </p>
+      </div>
     </div>
   );
 }

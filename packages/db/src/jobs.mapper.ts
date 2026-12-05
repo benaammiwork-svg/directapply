@@ -25,6 +25,7 @@ export type JobListRow = Pick<
   | "apply_url"
   | "location_raw"
   | "remote_scope"
+  | "first_seen_at"
 >;
 
 export type CompanyNameRow = Pick<

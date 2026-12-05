@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { JobListItem } from "@directapply/db/jobs";
 import { cn } from "@directapply/ui";
@@ -8,10 +8,31 @@ import { cn } from "@directapply/ui";
 import { JobDetails } from "./job-details";
 import { JobRow } from "./job-row";
 
-export function JobsBoard({ jobs }: { jobs: JobListItem[] }) {
-  const [selectedId, setSelectedId] = useState(jobs[0]?.id ?? null);
+type JobsBoardProps = {
+  jobs: JobListItem[];
+  initialSelectedJobId: string | null;
+};
+
+export function JobsBoard({ jobs, initialSelectedJobId }: JobsBoardProps) {
+  const [selectedId, setSelectedId] = useState(
+    initialSelectedJobId ?? jobs[0]?.id ?? null,
+  );
   const selectedJob =
     jobs.find((job) => job.id === selectedId) ?? jobs[0] ?? null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("job") === selectedId) return;
+
+    url.searchParams.set("job", selectedId);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [selectedId]);
 
   if (!selectedJob) return null;
 
