@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Direct Apply - repository ignore rules
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+.turbo/
+.open-next/
+.wrangler/
+.vercel/
+
+# Test, lint and TypeScript caches
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Logs
+*.log
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Secrets and environment files (never commit real credentials)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Cloudflare local dev secrets
+.dev.vars
+.dev.vars.*
+
+# ---------------------------------------------------------------------------
+# Supabase CLI working state (cloud workflow, no local containers)
+# ---------------------------------------------------------------------------
+supabase/.temp/
+supabase/.branches/
+
+# ---------------------------------------------------------------------------
+# Local tooling and OS files
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

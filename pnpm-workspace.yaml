@@ -1,0 +1,17 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependency build scripts are allow-listed explicitly (pnpm 10+ behaviour).
+# Native/optional install scripts run only for these packages.
+minimumReleaseAgeExclude:
+  - framer-motion@15.0.1
+  - motion-dom@15.0.1
+  - motion-utils@15.0.0
+  - motion@15.0.1
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - "esbuild"
+  - "sharp"
+  - "unrs-resolver"

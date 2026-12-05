@@ -1,0 +1,30 @@
+{
+  "name": "directapply",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Direct Apply - apply direct, skip the recruiter. Monorepo root.",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.11.0 <23",
+    "pnpm": ">=12.26.0 <13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "eslint": "^10",
+    "typescript-eslint": "8.74.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --if-present --parallel dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "db:link": "pnpm dlx supabase@latest link",
+    "db:push": "pnpm dlx supabase@latest db push",
+    "db:pull": "pnpm dlx supabase@latest db pull",
+    "db:diff": "pnpm dlx supabase@latest db diff",
+    "db:new": "pnpm dlx supabase@latest migration new",
+    "db:types": "pnpm dlx supabase@latest gen types typescript --linked > packages/db/src/database.types.ts"
+  }
+}

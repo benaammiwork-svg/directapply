@@ -1,0 +1,26 @@
+{
+  "name": "@directapply/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/client.server.ts",
+    "./browser": "./src/client.browser.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --config ../../eslint.config.mjs src",
+    "test:rls": "node --env-file=../../apps/web/.env.local scripts/rls-test.mjs"
+  },
+  "dependencies": {
+    "@directapply/config": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "eslint": "^10",
+    "typescript": "^5"
+  }
+}
