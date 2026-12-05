@@ -1,0 +1,239 @@
+import { createClient } from "@supabase/supabase-js";
+
+const KEY_NAMESPACE = "sb";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+for (const [name, value] of [
+  ["NEXT_PUBLIC_SUPABASE_URL", url],
+  ["SUPABASE_SERVICE_ROLE_KEY", secretKey],
+]) {
+  if (!value) {
+    console.error(`Missing required environment variable: ${name}.`);
+    process.exit(1);
+  }
+}
+
+if (!secretKey.startsWith(`${KEY_NAMESPACE}_secret_`)) {
+  console.error(
+    "SUPABASE_SERVICE_ROLE_KEY must be a new Supabase secret key, not a legacy key.",
+  );
+  process.exit(1);
+}
+
+const admin = createClient(url, secretKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});
+
+const companies = [
+  {
+    slug: "fixture-northwind",
+    name: "Northwind Labs",
+    domain: "northwind.example",
+    verified: true,
+  },
+  {
+    slug: "fixture-acme-cloud",
+    name: "Acme Cloud",
+    domain: "acme-cloud.example",
+    verified: true,
+  },
+  {
+    slug: "fixture-hidden-corp",
+    name: "Hidden Corp",
+    domain: "hidden-corp.example",
+    verified: false,
+  },
+];
+
+const jobs = [
+  {
+    companySlug: "fixture-northwind",
+    slug: "fixture-software-engineer",
+    title: "Software Engineer",
+    remoteScope: "worldwide",
+    locationRaw: "Remote (Worldwide)",
+  },
+  {
+    companySlug: "fixture-northwind",
+    slug: "fixture-frontend-developer",
+    title: "Frontend Developer",
+    remoteScope: "unknown",
+    locationRaw: null,
+  },
+  {
+    companySlug: "fixture-northwind",
+    slug: "fixture-platform-engineer",
+    title: "Platform Engineer",
+    remoteScope: "country",
+    locationRaw: "United Kingdom",
+  },
+  {
+    companySlug: "fixture-acme-cloud",
+    slug: "fixture-devops-engineer",
+    title: "DevOps Engineer",
+    remoteScope: "country",
+    locationRaw: "Ireland",
+  },
+  {
+    companySlug: "fixture-acme-cloud",
+    slug: "fixture-data-engineer",
+    title: "Data Engineer",
+    remoteScope: "worldwide",
+    locationRaw: null,
+  },
+  {
+    companySlug: "fixture-hidden-corp",
+    slug: "fixture-hidden-backend-engineer",
+    title: "Backend Engineer",
+    remoteScope: "unknown",
+    locationRaw: "Remote",
+  },
+];
+
+function unwrap(result, label) {
+  if (result.error) {
+    throw new Error(`${label} failed: ${result.error.message}`);
+  }
+  return result.data;
+}
+
+async function fixtureCounts() {
+  const queries = [
+    ["companies", admin.from("companies").select("id", { count: "exact", head: true }).like("slug", "fixture-%")],
+    ["career_sources", admin.from("career_sources").select("id", { count: "exact", head: true }).like("board_token", "fixture-%")],
+    ["jobs", admin.from("jobs").select("id", { count: "exact", head: true }).like("external_id", "fixture-%")],
+  ];
+
+  const entries = await Promise.all(
+    queries.map(async ([table, query]) => {
+      const result = await query;
+      if (result.error) {
+        throw new Error(`Could not count fixture ${table}: ${result.error.message}`);
+      }
+      return [table, result.count ?? 0];
+    }),
+  );
+
+  return Object.fromEntries(entries);
+}
+
+function printCounts(label, counts) {
+  console.log(
+    `${label}: companies=${counts.companies}, career_sources=${counts.career_sources}, jobs=${counts.jobs}`,
+  );
+}
+
+async function seed() {
+  const existing = await fixtureCounts();
+  if (Object.values(existing).some((count) => count > 0)) {
+    console.log("Fixture rows already exist; seed skipped.");
+    printCounts("Existing fixture counts", existing);
+    return;
+  }
+
+  const companyRows = unwrap(
+    await admin
+      .from("companies")
+      .insert(companies)
+      .select("id,slug"),
+    "Company insert",
+  );
+  const companyIds = new Map(companyRows.map((company) => [company.slug, company.id]));
+
+  const sourceRows = unwrap(
+    await admin
+      .from("career_sources")
+      .insert(
+        companies.map((company) => ({
+          company_id: companyIds.get(company.slug),
+          ats: "fixture",
+          board_token: company.slug,
+          state: "active",
+        })),
+      )
+      .select("id,company_id"),
+    "Career source insert",
+  );
+  const sourceIds = new Map(
+    sourceRows.map((source) => [source.company_id, source.id]),
+  );
+
+  const jobRows = jobs.map((job) => ({
+    source_id: sourceIds.get(companyIds.get(job.companySlug)),
+    company_id: companyIds.get(job.companySlug),
+    external_id: job.slug,
+    title: job.title,
+    apply_url: `https://example.com/careers/${job.slug}`,
+    location_raw: job.locationRaw,
+    status: "open",
+    remote_scope: job.remoteScope,
+    salary_raw: null,
+    posted_at: null,
+  }));
+
+  unwrap(await admin.from("jobs").insert(jobRows).select("id"), "Job insert");
+
+  const counts = await fixtureCounts();
+  console.log("Seed complete.");
+  printCounts("Inserted fixture counts", counts);
+}
+
+async function unseed() {
+  const deleted = {
+    jobs: unwrap(
+      await admin
+        .from("jobs")
+        .delete()
+        .like("external_id", "fixture-%")
+        .select("id"),
+      "Job delete",
+    ).length,
+    career_sources: unwrap(
+      await admin
+        .from("career_sources")
+        .delete()
+        .like("board_token", "fixture-%")
+        .select("id"),
+      "Career source delete",
+    ).length,
+    companies: unwrap(
+      await admin
+        .from("companies")
+        .delete()
+        .like("slug", "fixture-%")
+        .select("id"),
+      "Company delete",
+    ).length,
+  };
+
+  console.log(
+    `Unseed complete: jobs=${deleted.jobs}, career_sources=${deleted.career_sources}, companies=${deleted.companies}`,
+  );
+
+  const remaining = await fixtureCounts();
+  printCounts("Remaining fixture counts", remaining);
+  if (Object.values(remaining).some((count) => count > 0)) {
+    throw new Error("Fixture rows remain after unseed.");
+  }
+}
+
+const command = process.argv[2];
+
+try {
+  if (command === "seed") {
+    await seed();
+  } else if (command === "unseed") {
+    await unseed();
+  } else {
+    console.error("Usage: node scripts/fixtures.mjs <seed|unseed>");
+    process.exitCode = 1;
+  }
+} catch (error) {
+  console.error(error.message ?? String(error));
+  process.exitCode = 1;
+}

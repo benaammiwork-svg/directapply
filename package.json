@@ -25,6 +25,8 @@
     "db:pull": "pnpm dlx supabase@latest db pull",
     "db:diff": "pnpm dlx supabase@latest db diff",
     "db:new": "pnpm dlx supabase@latest migration new",
-    "db:types": "pnpm dlx supabase@latest gen types typescript --linked > packages/db/src/database.types.ts"
+    "db:types": "pnpm dlx supabase@latest gen types typescript --linked > packages/db/src/database.types.ts",
+    "db:fixtures:seed": "pnpm --filter @directapply/db db:fixtures:seed",
+    "db:fixtures:unseed": "pnpm --filter @directapply/db db:fixtures:unseed"
   }
 }

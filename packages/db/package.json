@@ -6,12 +6,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./server": "./src/client.server.ts",
-    "./browser": "./src/client.browser.ts"
+    "./browser": "./src/client.browser.ts",
+    "./jobs": "./src/jobs.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint --config ../../eslint.config.mjs src",
-    "test:rls": "node --env-file=../../apps/web/.env.local scripts/rls-test.mjs"
+    "test": "vitest run",
+    "test:rls": "node --env-file=../../apps/web/.env.local scripts/rls-test.mjs",
+    "db:fixtures:seed": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs seed",
+    "db:fixtures:unseed": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs unseed"
   },
   "dependencies": {
     "@directapply/config": "workspace:*",
@@ -21,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "eslint": "^10",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   }
 }

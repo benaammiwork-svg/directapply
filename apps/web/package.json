@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@directapply/config": "workspace:*",
+    "@directapply/db": "workspace:*",
     "@directapply/ui": "workspace:*",
     "lucide-react": "^1.87.0",
     "motion": "15.0.1",
