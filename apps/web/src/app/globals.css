@@ -309,7 +309,37 @@
   }
 }
 
+@keyframes job-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes job-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer utilities {
+  .job-row-enter {
+    animation: job-row-enter 0.45s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+  }
+
+  .job-panel-enter {
+    animation: job-panel-enter 0.24s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+  }
+
   .text-gradient-flow {
     background-size: 200% 100%;
     animation: gradient-pan 9s ease-in-out infinite;
@@ -331,6 +361,8 @@
   .float-slower,
   .drift-slow,
   .pulse-dot,
+  .job-row-enter,
+  .job-panel-enter,
   .text-gradient-flow,
   .ping-soft {
     animation: none !important;
