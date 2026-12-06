@@ -14,19 +14,19 @@ import {
 
 export type EmploymentFilterValue = Exclude<EmploymentType, "unknown">;
 export type SeniorityFilterValue = Exclude<Seniority, "unknown">;
+export type RemoteScopeFilterValue = Exclude<RemoteScope, "unknown">;
 
 export { getCountryFlag, getCountryInfo, getCountryName, isCountryCode };
 
 export const REMOTE_SCOPE_OPTIONS: readonly {
-  value: RemoteScope;
+  value: RemoteScopeFilterValue;
   label: string;
 }[] = [
   { value: "worldwide", label: "Worldwide" },
-  { value: "region", label: "Region-specific" },
-  { value: "country", label: "Country-specific" },
+  { value: "region", label: "Region-wide" },
+  { value: "country", label: "Country-wide" },
   { value: "hybrid", label: "Hybrid" },
   { value: "onsite", label: "On-site" },
-  { value: "unknown", label: "Not specified" },
 ];
 
 export const EMPLOYMENT_FILTER_OPTIONS: readonly {
@@ -36,6 +36,7 @@ export const EMPLOYMENT_FILTER_OPTIONS: readonly {
   { value: "full_time", label: "Full-time" },
   { value: "part_time", label: "Part-time" },
   { value: "internship", label: "Internship" },
+  { value: "freelance", label: "Freelance" },
 ];
 
 export const SENIORITY_FILTER_OPTIONS: readonly {
@@ -50,21 +51,20 @@ export const SENIORITY_FILTER_OPTIONS: readonly {
   { value: "lead", label: "Lead" },
 ];
 
-const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+const EMPLOYMENT_TYPE_LABELS: Partial<Record<EmploymentType, string>> = {
   full_time: "Full-time",
   part_time: "Part-time",
   internship: "Internship",
-  unknown: "Not specified",
+  freelance: "Freelance",
 };
 
-const SENIORITY_LABELS: Record<Seniority, string> = {
+const SENIORITY_LABELS: Partial<Record<Seniority, string>> = {
   internship: "Internship",
   entry: "Entry level",
   junior: "Junior",
   mid: "Mid-level",
   senior: "Senior",
   lead: "Lead",
-  unknown: "Not specified",
 };
 
 const SENIORITY_TONES: Record<Seniority, string> = {
@@ -77,13 +77,7 @@ const SENIORITY_TONES: Record<Seniority, string> = {
   unknown: "border-line bg-surface text-ink-soft",
 };
 
-const TECHNOLOGY_DOT_TONES = [
-  "bg-brand",
-  "bg-mint-strong",
-  "bg-violet",
-] as const;
-
-export function isRemoteScope(value: string): value is RemoteScope {
+export function isRemoteScope(value: string): value is RemoteScopeFilterValue {
   return REMOTE_SCOPE_OPTIONS.some((option) => option.value === value);
 }
 
@@ -117,12 +111,11 @@ export function getSeniorityTone(value: Seniority): string {
   return SENIORITY_TONES[value];
 }
 
-export function getTechnologyDotTone(slug: string): string {
-  let hash = 0;
-  for (let index = 0; index < slug.length; index += 1) {
-    hash = (hash * 31 + slug.charCodeAt(index)) >>> 0;
-  }
-  return TECHNOLOGY_DOT_TONES[hash % TECHNOLOGY_DOT_TONES.length] ?? "bg-brand";
+export function getRemoteScopeLabel(
+  value: RemoteScope | null | undefined,
+): string | null {
+  if (!value) return null;
+  return REMOTE_SCOPE_OPTIONS.find((option) => option.value === value)?.label ?? null;
 }
 
 export function getTechnologyLabel(slug: string): string {

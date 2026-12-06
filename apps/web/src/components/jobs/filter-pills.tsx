@@ -3,7 +3,6 @@
 import { X } from "lucide-react";
 
 import type { JobFacets, JobFilters } from "@/lib/jobs/filter";
-import { getExperienceBandLabel } from "@/lib/jobs/experience";
 import {
   REMOTE_SCOPE_OPTIONS,
   getCountryInfo,
@@ -24,7 +23,6 @@ type FilterPillsProps = {
   onRemoveTechnology: (slug: string) => void;
   onRemoveEmployment: (value: JobFilters["employmentTypes"][number]) => void;
   onRemoveSeniority: (value: JobFilters["seniorities"][number]) => void;
-  onRemoveExperience: (value: JobFilters["experiences"][number]) => void;
   onClearAll: () => void;
 };
 
@@ -42,7 +40,6 @@ export function FilterPills({
   onRemoveTechnology,
   onRemoveEmployment,
   onRemoveSeniority,
-  onRemoveExperience,
   onClearAll,
 }: FilterPillsProps) {
   const pills: Pill[] = [];
@@ -111,14 +108,6 @@ export function FilterPills({
       key: `seniority-${value}`,
       label: `Seniority: ${getSeniorityLabel(value) ?? value}`,
       onRemove: () => onRemoveSeniority(value),
-    });
-  }
-
-  for (const value of filters.experiences) {
-    pills.push({
-      key: `experience-${value}`,
-      label: `Experience: ${getExperienceBandLabel(value)}`,
-      onRemove: () => onRemoveExperience(value),
     });
   }
 

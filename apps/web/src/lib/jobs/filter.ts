@@ -1,4 +1,4 @@
-import type { JobListItem, RemoteScope } from "@directapply/db/jobs";
+import type { JobListItem } from "@directapply/db/jobs";
 import { TECHNOLOGIES } from "@directapply/db/technologies";
 
 import { COUNTRIES } from "../countries";
@@ -8,25 +8,22 @@ import {
   REMOTE_SCOPE_OPTIONS,
   SENIORITY_FILTER_OPTIONS,
   type EmploymentFilterValue,
+  type RemoteScopeFilterValue,
   type SeniorityFilterValue,
+  isRemoteScope,
 } from "./taxonomy";
-import {
-  EXPERIENCE_BANDS,
-  getExperienceBand,
-  type ExperienceBand,
-} from "./experience";
 import { matchesRoleTitle } from "./typeahead";
 
 export type JobFilters = {
   q: string;
   role: string | null;
-  scopes: RemoteScope[];
+  scopes: RemoteScopeFilterValue[];
   companySlugs: string[];
   countries: string[];
   technologies: string[];
   employmentTypes: EmploymentFilterValue[];
   seniorities: SeniorityFilterValue[];
-  experiences: ExperienceBand[];
+  page: number;
   jobId: string | null;
 };
 
@@ -36,7 +33,6 @@ export type FilterSection =
   | "technologies"
   | "seniority"
   | "employment"
-  | "experience"
   | "scope"
   | "company";
 
@@ -47,8 +43,7 @@ type FilterDimension =
   | "country"
   | "technology"
   | "employment"
-  | "seniority"
-  | "experience";
+  | "seniority";
 
 export function createEmptyJobFilters(): JobFilters {
   return {
@@ -60,7 +55,7 @@ export function createEmptyJobFilters(): JobFilters {
     technologies: [],
     employmentTypes: [],
     seniorities: [],
-    experiences: [],
+    page: 1,
     jobId: null,
   };
 }
@@ -78,8 +73,7 @@ export function countActiveFilters(filters: JobFilters): number {
     filters.countries.length +
     filters.technologies.length +
     filters.employmentTypes.length +
-    filters.seniorities.length +
-    filters.experiences.length
+    filters.seniorities.length
   );
 }
 
@@ -126,13 +120,6 @@ export function filterJobs(
     ) {
       return false;
     }
-    if (
-      filters.experiences.length > 0 &&
-      !filters.experiences.includes(getExperienceBand(job.experienceMinYears))
-    ) {
-      return false;
-    }
-
     return true;
   });
 }
@@ -166,8 +153,6 @@ function filtersWithoutDimension(
       return { ...filters, employmentTypes: [] };
     case "seniority":
       return { ...filters, seniorities: [] };
-    case "experience":
-      return { ...filters, experiences: [] };
   }
 }
 
@@ -178,13 +163,12 @@ export type TechnologyFacet = { slug: string; count: number };
 export type RoleFacet = { title: string; count: number };
 
 export type JobFacets = {
-  scopes: FacetCount<RemoteScope>[];
+  scopes: FacetCount<RemoteScopeFilterValue>[];
   companies: CompanyFacet[];
   countries: CountryFacet[];
   technologies: TechnologyFacet[];
   employmentTypes: FacetCount<EmploymentFilterValue>[];
   seniorities: FacetCount<SeniorityFilterValue>[];
-  experiences: FacetCount<ExperienceBand>[];
   roles: RoleFacet[];
 };
 
@@ -218,10 +202,6 @@ export function buildJobFacets(
     jobs,
     filtersWithoutDimension(filters, "seniority"),
   );
-  const experienceJobs = filterJobs(
-    jobs,
-    filtersWithoutDimension(filters, "experience"),
-  );
   const searchJobs = filterJobs(jobs, filtersWithoutDimension(filters, "search"));
 
   const companyMap = new Map<string, CompanyFacet>();
@@ -244,7 +224,9 @@ export function buildJobFacets(
   }
 
   return {
-    scopes: countBy(scopeJobs, REMOTE_SCOPE_OPTIONS, (job) => [job.remoteScope]),
+    scopes: countBy(scopeJobs, REMOTE_SCOPE_OPTIONS, (job) =>
+      isRemoteScope(job.remoteScope) ? [job.remoteScope] : [],
+    ),
     companies: [...companyMap.values()].sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name, "en"),
     ),
@@ -275,12 +257,6 @@ export function buildJobFacets(
       (job) =>
         job.seniority ? [job.seniority as SeniorityFilterValue] : [],
     ),
-    experiences: EXPERIENCE_BANDS.map((band) => ({
-      value: band.value,
-      count: experienceJobs.filter(
-        (job) => getExperienceBand(job.experienceMinYears) === band.value,
-      ).length,
-    })),
     roles: [...roleMap.entries()]
       .map(([title, count]) => ({ title, count }))
       .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "en")),

@@ -20,7 +20,6 @@ function job(
     companyName: "Northwind Labs",
     companySlug: "fixture-northwind",
     remoteScope: "worldwide",
-    remoteScopeLabel: "Worldwide",
     locationRaw: null,
     applyUrl: "https://example.com/careers/1",
     employmentType: "full_time",
@@ -30,6 +29,7 @@ function job(
     firstSeenAt: "2026-01-04T12:00:00.000Z",
     experienceMinYears: 3,
     experienceMaxYears: 5,
+    descriptionText: null,
     ...overrides,
   };
 }
@@ -44,7 +44,6 @@ const JOBS: JobListItem[] = [
     id: "b",
     title: "Frontend Developer",
     remoteScope: "unknown",
-    remoteScopeLabel: "Not specified",
     employmentType: "internship",
     seniority: "internship",
     technologies: ["react", "css"],
@@ -59,7 +58,6 @@ const JOBS: JobListItem[] = [
     companyName: "Acme Cloud",
     companySlug: "fixture-acme-cloud",
     remoteScope: "country",
-    remoteScopeLabel: "Country-specific",
     seniority: "senior",
     technologies: ["kubernetes", "aws"],
     countryCodes: ["IE"],
@@ -82,7 +80,6 @@ const JOBS: JobListItem[] = [
     id: "e",
     title: "Platform Engineer",
     remoteScope: "region",
-    remoteScopeLabel: "Region-specific",
     seniority: "lead",
     technologies: ["kubernetes", "terraform"],
     countryCodes: ["GB"],
@@ -125,8 +122,8 @@ describe("filterJobs", () => {
 
   it("ORs values inside a dimension and ANDs dimensions", () => {
     expect(
-      ids(filterJobs(JOBS, filters({ scopes: ["country", "unknown"] }))),
-    ).toEqual(["b", "c"]);
+      ids(filterJobs(JOBS, filters({ scopes: ["country", "region"] }))),
+    ).toEqual(["c", "e"]);
     expect(
       ids(
         filterJobs(
@@ -169,24 +166,6 @@ describe("filterJobs", () => {
     ).toEqual(["b", "e"]);
   });
 
-  it("filters by every experience band using the published minimum", () => {
-    expect(ids(filterJobs(JOBS, filters({ experiences: ["under-2"] })))).toEqual([
-      "b",
-    ]);
-    expect(ids(filterJobs(JOBS, filters({ experiences: ["2-5"] })))).toEqual([
-      "a",
-    ]);
-    expect(ids(filterJobs(JOBS, filters({ experiences: ["5-8"] })))).toEqual([
-      "c",
-    ]);
-    expect(ids(filterJobs(JOBS, filters({ experiences: ["8-plus"] })))).toEqual([
-      "e",
-    ]);
-    expect(
-      ids(filterJobs(JOBS, filters({ experiences: ["not-published"] }))),
-    ).toEqual(["d"]);
-  });
-
   it("counts and clears active filters", () => {
     const selected = filters({
       q: "engineer",
@@ -197,9 +176,8 @@ describe("filterJobs", () => {
       technologies: ["react"],
       employmentTypes: ["full_time", "internship"],
       seniorities: ["mid"],
-      experiences: ["2-5"],
     });
-    expect(countActiveFilters(selected)).toBe(10);
+    expect(countActiveFilters(selected)).toBe(9);
     expect(hasActiveFilters(selected)).toBe(true);
     expect(hasActiveFilters(createEmptyJobFilters())).toBe(false);
   });
@@ -255,15 +233,16 @@ describe("buildJobFacets", () => {
     ).toBe(1);
   });
 
-  it("counts experience bands and scopes", () => {
+  it("counts only the five visible remote scopes", () => {
     const facets = buildJobFacets(JOBS, filters());
-    expect(facets.experiences).toEqual([
-      { value: "under-2", count: 1 },
-      { value: "2-5", count: 1 },
-      { value: "5-8", count: 1 },
-      { value: "8-plus", count: 1 },
-      { value: "not-published", count: 1 },
+    expect(facets.scopes.map((item) => item.value)).toEqual([
+      "worldwide",
+      "region",
+      "country",
+      "hybrid",
+      "onsite",
     ]);
     expect(facets.scopes.find((item) => item.value === "worldwide")?.count).toBe(2);
+    expect(facets.scopes.find((item) => item.value === "region")?.count).toBe(1);
   });
 });

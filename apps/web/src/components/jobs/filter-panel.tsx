@@ -4,7 +4,6 @@ import type { FormEvent, ReactNode, RefObject } from "react";
 import { RotateCcw, X } from "lucide-react";
 
 import type { FilterSection as FilterSectionName, JobFacets, JobFilters } from "@/lib/jobs/filter";
-import { EXPERIENCE_BANDS } from "@/lib/jobs/experience";
 import {
   EMPLOYMENT_FILTER_OPTIONS,
   REMOTE_SCOPE_OPTIONS,
@@ -38,7 +37,6 @@ type FilterPanelProps = {
   onToggleTechnology: (slug: string) => void;
   onToggleEmploymentType: (value: EmploymentFilterValue) => void;
   onToggleSeniority: (value: SeniorityFilterValue) => void;
-  onToggleExperience: (value: JobFilters["experiences"][number]) => void;
   onResetSection: (section: FilterSectionName) => void;
   onClearAll: () => void;
   onCloseMobileFilters: () => void;
@@ -59,7 +57,6 @@ export function FilterPanel({
   onToggleTechnology,
   onToggleEmploymentType,
   onToggleSeniority,
-  onToggleExperience,
   onResetSection,
   onClearAll,
   onCloseMobileFilters,
@@ -82,13 +79,9 @@ export function FilterPanel({
       action="/jobs"
       aria-label="Filter jobs"
       onSubmit={onSubmit}
-      className="relative overflow-visible rounded-2xl border border-line/90 bg-white p-3 shadow-[0_1px_2px_rgba(10,18,34,0.03)]"
+      className="relative overflow-visible rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(10,18,34,0.03)]"
     >
-      <span
-        aria-hidden="true"
-        className="absolute top-0 left-4 h-px w-10 bg-gradient-to-r from-brand via-mint to-violet"
-      />
-      <div className="flex items-start justify-between gap-3 border-b border-line/80 pb-2">
+      <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
         <div>
           <p className="text-[9px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
             Refine
@@ -205,7 +198,7 @@ export function FilterPanel({
 
       <FilterSection
         id="employment"
-        title="Employment"
+        title="Employment type"
         activeCount={filters.employmentTypes.length}
         onReset={() => onResetSection("employment")}
       >
@@ -220,26 +213,6 @@ export function FilterPanel({
           }))}
           selected={filters.employmentTypes}
           onToggle={onToggleEmploymentType}
-        />
-      </FilterSection>
-
-      <FilterSection
-        id="experience"
-        title="Experience"
-        activeCount={filters.experiences.length}
-        onReset={() => onResetSection("experience")}
-      >
-        <CheckboxGrid
-          name="exp"
-          options={EXPERIENCE_BANDS.map((band) => ({
-            value: band.value,
-            label: band.label,
-            count:
-              facets.experiences.find((facet) => facet.value === band.value)
-                ?.count ?? 0,
-          }))}
-          selected={filters.experiences}
-          onToggle={onToggleExperience}
         />
       </FilterSection>
 
@@ -283,7 +256,7 @@ export function FilterPanel({
       <button
         type="submit"
         data-filters-submit
-        className="mt-2 h-8 w-full rounded-lg bg-ink px-4 text-[11.5px] font-semibold text-white shadow-[0_10px_20px_-16px_rgba(10,18,34,0.9)] transition-colors hover:bg-brand-strong focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
+        className="mt-4 h-9 w-full rounded-lg bg-ink px-4 text-[11.5px] font-semibold text-white shadow-[0_10px_20px_-16px_rgba(10,18,34,0.9)] transition-colors hover:bg-brand-strong focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
       >
         Apply filters
       </button>
@@ -307,7 +280,7 @@ function FilterSection({
   return (
     <section
       aria-labelledby={`${id}-filter-heading`}
-      className="border-b border-line/60 py-1 last:border-b-0"
+      className="border-b border-line py-2 last:border-b-0"
     >
       <div className="flex min-h-4 items-center justify-between gap-2">
         <h3
@@ -354,7 +327,7 @@ function CheckboxGrid<T extends string>({
   onToggle: (value: T) => void;
 }) {
   return (
-    <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0">
+    <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
       {options.map((option) => {
         const checked = selected.includes(option.value);
         return (

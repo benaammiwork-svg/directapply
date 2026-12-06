@@ -15,16 +15,15 @@ import {
   MapPin,
 } from "lucide-react";
 
-import { formatExperienceRange } from "@/lib/jobs/experience";
 import {
-  getCountryInfo,
-  getEmploymentTypeLabel,
-  getSeniorityLabel,
-  getSeniorityTone,
-} from "@/lib/jobs/taxonomy";
+  getJobDescription,
+  getJobLocationDisplay,
+  getJobMetaLabels,
+} from "@/lib/jobs/display";
+import { formatExperienceRange } from "@/lib/jobs/experience";
+import { getSeniorityTone } from "@/lib/jobs/taxonomy";
 
 import { CompanyLogo } from "./company-logo";
-import { getLocationLabel } from "./job-view";
 
 type JobDetailsProps = {
   job: JobListItem;
@@ -38,21 +37,21 @@ function formatFirstSeen(value: string): string | null {
 }
 
 export function JobDetails({ job, variant }: JobDetailsProps) {
-  const location = getLocationLabel(job.locationRaw);
-  const employmentLabel = getEmploymentTypeLabel(job.employmentType);
-  const seniorityLabel = getSeniorityLabel(job.seniority);
+  const { location, countries } = getJobLocationDisplay(job);
+  const metaLabels = getJobMetaLabels(job);
   const experience = formatExperienceRange(
     job.experienceMinYears,
     job.experienceMaxYears,
   );
   const firstSeen = formatFirstSeen(job.firstSeenAt);
-  const countries = job.countryCodes.map(getCountryInfo);
+  const description = getJobDescription(job);
   const detailsId = `job-details-${variant}-${job.id}`;
   const titleId = `${detailsId}-title`;
   const technologyGroups: {
     category: TechnologyCategory;
     items: string[];
   }[] = [];
+
   for (const slug of job.technologies) {
     const technology = getTechnology(slug);
     if (!technology) continue;
@@ -72,6 +71,7 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
   return (
     <article
       id={detailsId}
+      data-job-details={variant}
       aria-labelledby={titleId}
       aria-live="polite"
       aria-atomic="true"
@@ -104,38 +104,64 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
           {job.title}
         </h2>
 
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-mint-strong/20 bg-mint-soft px-2.5 text-[10.5px] font-semibold text-mint-strong">
-            <Globe2 className="size-3" aria-hidden="true" />
-            {job.remoteScopeLabel}
-          </span>
-          {seniorityLabel ? (
-            <span
-              className={cn(
-                "inline-flex h-6 items-center rounded-full border px-2.5 text-[10.5px] font-semibold",
-                getSeniorityTone(job.seniority ?? "unknown"),
-              )}
-            >
-              {seniorityLabel}
-            </span>
-          ) : null}
-          {employmentLabel ? (
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[10.5px] font-medium text-ink-soft">
-              <BriefcaseBusiness className="size-3" aria-hidden="true" />
-              {employmentLabel}
-            </span>
-          ) : null}
-        </div>
+        {metaLabels.length > 0 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            {metaLabels.map((meta) => {
+              if (meta.kind === "remote") {
+                return (
+                  <span
+                    key={meta.kind}
+                    data-job-meta={meta.kind}
+                    className="inline-flex h-6 items-center gap-1.5 rounded-full border border-mint-strong/20 bg-mint-soft px-2.5 text-[10.5px] font-semibold text-mint-strong"
+                  >
+                    <Globe2 className="size-3" aria-hidden="true" />
+                    {meta.label}
+                  </span>
+                );
+              }
+
+              if (meta.kind === "seniority") {
+                return (
+                  <span
+                    key={meta.kind}
+                    data-job-meta={meta.kind}
+                    className={cn(
+                      "inline-flex h-6 items-center rounded-full border px-2.5 text-[10.5px] font-semibold",
+                      getSeniorityTone(job.seniority ?? "unknown"),
+                    )}
+                  >
+                    {meta.label}
+                  </span>
+                );
+              }
+
+              return (
+                <span
+                  key={meta.kind}
+                  data-job-meta={meta.kind}
+                  className="inline-flex h-6 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[10.5px] font-medium text-ink-soft"
+                >
+                  <BriefcaseBusiness className="size-3" aria-hidden="true" />
+                  {meta.label}
+                </span>
+              );
+            })}
+          </div>
+        ) : null}
 
         <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-line/70 py-4">
-          <Fact icon={Clock3} label="Experience">
-            {experience ?? <span className="italic text-ink-soft">Not published</span>}
-          </Fact>
-          <Fact icon={CalendarDays} label="First seen">
-            {firstSeen ?? <span className="italic text-ink-soft">Not published</span>}
-          </Fact>
-          <Fact icon={MapPin} label="Location" className="col-span-2">
-            {location ? (
+          {experience ? (
+            <Fact icon={Clock3} label="Experience">
+              {experience}
+            </Fact>
+          ) : null}
+          {firstSeen ? (
+            <Fact icon={CalendarDays} label="First seen">
+              {firstSeen}
+            </Fact>
+          ) : null}
+          {location || countries.length > 0 ? (
+            <Fact icon={MapPin} label="Location" className="col-span-2">
               <span>
                 {location}
                 {countries.length > 0 ? (
@@ -145,65 +171,55 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
                         key={country.code}
                         className="inline-flex items-center gap-1 rounded-md border border-line/70 bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-soft"
                       >
-                        <span aria-hidden="true">{country.flag}</span>
+                        {country.flag ? (
+                          <span aria-hidden="true">{country.flag}</span>
+                        ) : null}
                         {country.name}
                       </span>
                     ))}
                   </span>
                 ) : null}
               </span>
-            ) : countries.length > 0 ? (
-              <span className="flex flex-wrap gap-1.5">
-                {countries.map((country) => (
-                  <span
-                    key={country.code}
-                    className="inline-flex items-center gap-1 rounded-md border border-line/70 bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-soft"
-                  >
-                    <span aria-hidden="true">{country.flag}</span>
-                    {country.name}
-                  </span>
-                ))}
-              </span>
-            ) : (
-              <span className="italic text-ink-soft">Not published</span>
-            )}
-          </Fact>
+            </Fact>
+          ) : null}
         </dl>
 
-        <div className="mt-5">
-          <p className="text-[9.5px] font-semibold tracking-[0.15em] text-ink-soft uppercase">
-            Technologies
-          </p>
-          {technologyGroups.length > 0 ? (
+        {technologyGroups.length > 0 ? (
+          <div className="mt-5">
+            <p className="text-[9.5px] font-semibold tracking-[0.15em] text-ink-soft uppercase">
+              Technologies
+            </p>
             <div className="mt-2.5 space-y-2">
               {technologyGroups.map((group) => (
                 <div key={group.category}>
-                  <p className="text-[9px] font-medium tracking-[0.08em] text-ink-soft/60 uppercase">
+                  <p className="text-[9px] font-semibold tracking-[0.08em] text-ink-soft/60 uppercase">
                     {getTechnologyCategoryLabel(group.category)}
                   </p>
-                  <ul
-                    className="mt-1 flex flex-wrap gap-1"
-                    aria-label={`${getTechnologyCategoryLabel(group.category)} technologies`}
+                  <p
+                    className="mt-0.5 text-[11px] leading-4.5 text-ink-soft"
+                    aria-label={`${getTechnologyCategoryLabel(group.category)} technologies: ${group.items.join(", ")}`}
                   >
-                    {group.items.map((technology) => (
-                      <li
-                        key={technology}
-                        className="inline-flex h-5.5 items-center rounded-md border border-line/70 bg-surface px-1.5 text-[10px] font-medium text-ink-soft"
-                      >
-                        {technology}
-                      </li>
-                    ))}
-                  </ul>
+                    <span aria-hidden="true">{group.items.join(", ")}</span>
+                  </p>
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="mt-1 text-[12.5px] text-ink-soft italic">Not published</p>
-          )}
-        </div>
+          </div>
+        ) : null}
 
-        <div className="mt-6">
-          {job.applyUrl ? (
+        {description ? (
+          <div className="mt-5 border-t border-line/70 pt-4">
+            <p className="text-[9.5px] font-semibold tracking-[0.15em] text-ink-soft uppercase">
+              About this role
+            </p>
+            <p className="mt-1.5 text-[12.5px] leading-5.5 whitespace-pre-line text-ink-soft">
+              {description}
+            </p>
+          </div>
+        ) : null}
+
+        {job.applyUrl ? (
+          <div className="mt-6">
             <Button
               asChild
               className="group/apply h-11 w-full rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-white shadow-[0_14px_26px_-18px_rgba(10,18,34,0.9)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-brand-strong hover:shadow-[0_18px_30px_-16px_rgba(29,78,216,0.7)] focus-visible:ring-4 focus-visible:ring-ring/40"
@@ -221,17 +237,8 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
                 />
               </a>
             </Button>
-          ) : (
-            <Button
-              type="button"
-              disabled
-              className="h-11 w-full rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-white"
-            >
-              Apply directly
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Button>
-          )}
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );

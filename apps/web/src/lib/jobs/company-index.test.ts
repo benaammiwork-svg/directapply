@@ -15,7 +15,6 @@ function job(slug: string, name: string): JobListItem {
     companyName: name,
     companySlug: slug,
     remoteScope: "worldwide",
-    remoteScopeLabel: "Worldwide",
     locationRaw: null,
     applyUrl: null,
     employmentType: null,
@@ -25,6 +24,7 @@ function job(slug: string, name: string): JobListItem {
     firstSeenAt: "2026-01-04T12:00:00.000Z",
     experienceMinYears: null,
     experienceMaxYears: null,
+    descriptionText: null,
   };
 }
 

@@ -8,6 +8,7 @@ import { JobsExplorer } from "@/components/jobs/jobs-explorer";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { buildCompanyIndex } from "@/lib/jobs/company-index";
 import { filterJobs, resolveSelectedJobId } from "@/lib/jobs/filter";
+import { clampPage, getPageSlice } from "@/lib/jobs/pagination";
 import { parseJobFilters, type JobSearchParams } from "@/lib/jobs/query";
 
 export const dynamic = "force-dynamic";
@@ -36,11 +37,13 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
     companies: companyIndex.map(({ slug, name }) => ({ slug, name })),
   });
   const visibleJobs = filterJobs(jobs, parsedFilters);
+  const page = clampPage(parsedFilters.page, visibleJobs.length);
+  const pageJobs = getPageSlice(visibleJobs, page);
   const selectedJobId = resolveSelectedJobId(
-    visibleJobs.map((job) => job.id),
+    pageJobs.map((job) => job.id),
     parsedFilters.jobId,
   );
-  const initialFilters = { ...parsedFilters, jobId: selectedJobId };
+  const initialFilters = { ...parsedFilters, page, jobId: selectedJobId };
 
   return (
     <div className="jobs-page-shell flex min-h-dvh flex-col">

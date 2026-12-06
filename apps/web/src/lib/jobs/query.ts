@@ -1,4 +1,3 @@
-import type { RemoteScope } from "@directapply/db/jobs";
 import { normalizeTechnology } from "@directapply/db/technologies";
 
 import {
@@ -7,12 +6,8 @@ import {
   isKnownCountryCode,
 } from "../countries";
 
-import {
-  EXPERIENCE_BANDS,
-  isExperienceBand,
-  type ExperienceBand,
-} from "./experience";
 import { createEmptyJobFilters, type JobFilters } from "./filter";
+import { parsePageValue } from "./pagination";
 import {
   EMPLOYMENT_FILTER_OPTIONS,
   REMOTE_SCOPE_OPTIONS,
@@ -21,6 +16,7 @@ import {
   isRemoteScope,
   isSeniorityFilterValue,
   type EmploymentFilterValue,
+  type RemoteScopeFilterValue,
   type SeniorityFilterValue,
 } from "./taxonomy";
 
@@ -35,7 +31,7 @@ export type JobSearchParams = {
   tech?: string | string[];
   emp?: string | string[];
   level?: string | string[];
-  exp?: string | string[];
+  page?: string | string[];
   job?: string | string[];
 };
 
@@ -107,7 +103,7 @@ export function parseUuid(value: string | undefined): string | null {
 
 export function parseScopes(
   value: string | string[] | undefined,
-): RemoteScope[] {
+): RemoteScopeFilterValue[] {
   return unique(
     multiParam(value)
       .map((item) => item.trim().toLowerCase())
@@ -189,16 +185,6 @@ export function parseSeniorities(
   );
 }
 
-export function parseExperienceBands(
-  value: string | string[] | undefined,
-): ExperienceBand[] {
-  return unique(
-    multiParam(value)
-      .map((item) => item.trim().toLowerCase())
-      .filter(isExperienceBand),
-  );
-}
-
 export function parseJobFilters(
   params: JobSearchParams = {},
   allowlist: JobFilterAllowlist = {},
@@ -216,7 +202,7 @@ export function parseJobFilters(
     technologies: parseTechnologies(params.tech, allowlist.technologies),
     employmentTypes: parseEmploymentTypes(params.emp),
     seniorities: parseSeniorities(params.level),
-    experiences: parseExperienceBands(params.exp),
+    page: parsePageValue(singleParam(params.page)),
     jobId: parseUuid(singleParam(params.job)),
   };
 }
@@ -262,12 +248,7 @@ export function buildJobsHref(
     }
   }
 
-  for (const band of EXPERIENCE_BANDS) {
-    if (filters.experiences.includes(band.value)) {
-      params.append("exp", band.value);
-    }
-  }
-
+  if (filters.page > 1) params.set("page", String(filters.page));
   if (jobId) params.set("job", jobId);
 
   const queryString = params.toString();

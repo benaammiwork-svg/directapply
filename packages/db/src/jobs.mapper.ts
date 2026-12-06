@@ -13,6 +13,7 @@ export type EmploymentType =
   | "full_time"
   | "part_time"
   | "internship"
+  | "freelance"
   | "unknown";
 
 export type Seniority =
@@ -28,6 +29,7 @@ const EMPLOYMENT_TYPES: readonly EmploymentType[] = [
   "full_time",
   "part_time",
   "internship",
+  "freelance",
   "unknown",
 ];
 
@@ -41,14 +43,14 @@ const SENIORITIES: readonly Seniority[] = [
   "unknown",
 ];
 
-export const REMOTE_SCOPE_LABELS: Record<RemoteScope, string> = {
-  worldwide: "Worldwide",
-  region: "Region-specific",
-  country: "Country-specific",
-  hybrid: "Hybrid",
-  onsite: "On-site",
-  unknown: "Not specified",
-};
+const REMOTE_SCOPES: readonly RemoteScope[] = [
+  "worldwide",
+  "region",
+  "country",
+  "hybrid",
+  "onsite",
+  "unknown",
+];
 
 export type JobListRow = Pick<
   Database["public"]["Tables"]["jobs"]["Row"],
@@ -65,6 +67,7 @@ export type JobListRow = Pick<
   | "country_codes"
   | "experience_min_years"
   | "experience_max_years"
+  | "description_text"
 >;
 
 export type CompanyRow = Pick<
@@ -79,7 +82,6 @@ export type JobListItem = {
   companyName: string;
   companySlug: string;
   remoteScope: RemoteScope;
-  remoteScopeLabel: string;
   locationRaw: string | null;
   applyUrl: string | null;
   employmentType: EmploymentType | null;
@@ -89,10 +91,11 @@ export type JobListItem = {
   firstSeenAt: string;
   experienceMinYears: number | null;
   experienceMaxYears: number | null;
+  descriptionText: string | null;
 };
 
 export function isRemoteScope(value: string): value is RemoteScope {
-  return Object.hasOwn(REMOTE_SCOPE_LABELS, value);
+  return REMOTE_SCOPES.includes(value as RemoteScope);
 }
 
 export function isEmploymentType(value: string): value is EmploymentType {
@@ -101,10 +104,6 @@ export function isEmploymentType(value: string): value is EmploymentType {
 
 export function isSeniority(value: string): value is Seniority {
   return SENIORITIES.includes(value as Seniority);
-}
-
-export function getRemoteScopeLabel(value: string): string {
-  return isRemoteScope(value) ? REMOTE_SCOPE_LABELS[value] : REMOTE_SCOPE_LABELS.unknown;
 }
 
 /**
@@ -172,7 +171,6 @@ export function mapOpenJob(
     companyName: company.name,
     companySlug: company.slug,
     remoteScope,
-    remoteScopeLabel: REMOTE_SCOPE_LABELS[remoteScope],
     locationRaw: row.location_raw?.trim() || null,
     applyUrl: getSafeApplyUrl(row.apply_url),
     employmentType,
@@ -182,5 +180,6 @@ export function mapOpenJob(
     firstSeenAt: row.first_seen_at,
     experienceMinYears,
     experienceMaxYears,
+    descriptionText: row.description_text?.trim() || null,
   };
 }

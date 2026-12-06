@@ -30,7 +30,7 @@ const SUPABASE_KEY_NAMESPACE = "sb";
 export const MAX_OPEN_JOBS = 200;
 
 const JOB_COLUMNS =
-  "id,title,company_id,apply_url,location_raw,remote_scope,first_seen_at,employment_type,seniority,technologies,country_codes,experience_min_years,experience_max_years";
+  "id,title,company_id,apply_url,location_raw,remote_scope,first_seen_at,employment_type,seniority,technologies,country_codes,experience_min_years,experience_max_years,description_text";
 
 type PublishableServerClient = ReturnType<typeof createPublishableServerClient>;
 

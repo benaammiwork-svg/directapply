@@ -21,12 +21,18 @@ import {
   type FilterSection,
   type JobFilters,
 } from "@/lib/jobs/filter";
+import {
+  clampPage,
+  getPageSlice,
+  JOBS_PAGE_SIZE,
+} from "@/lib/jobs/pagination";
 import { buildJobsHref, MAX_SEARCH_LENGTH } from "@/lib/jobs/query";
 import type { EmploymentFilterValue, SeniorityFilterValue } from "@/lib/jobs/taxonomy";
 
 import { FilterPanel } from "./filter-panel";
 import { FilterPills } from "./filter-pills";
 import { JobsBoard } from "./jobs-board";
+import { JobsPagination } from "./jobs-pagination";
 
 type JobsExplorerProps = {
   jobs: JobListItem[];
@@ -49,6 +55,10 @@ export function JobsExplorer({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const filteredJobs = useMemo(() => filterJobs(jobs, filters), [jobs, filters]);
+  const pageJobs = useMemo(
+    () => getPageSlice(filteredJobs, filters.page),
+    [filteredJobs, filters.page],
+  );
   const facets = useMemo(() => buildJobFacets(jobs, filters), [jobs, filters]);
   const companyNames = useMemo(
     () => new Map(jobs.map((job) => [job.companySlug, job.companyName])),
@@ -60,6 +70,14 @@ export function JobsExplorer({
   const closeMobileFilters = useCallback(() => {
     setMobileOpen(false);
     window.requestAnimationFrame(() => triggerRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    const href = buildJobsHref(latestRef.current.filters, latestRef.current.selectedId);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (current !== href) {
+      window.history.replaceState(window.history.state, "", href);
+    }
   }, []);
 
   useEffect(() => {
@@ -132,14 +150,25 @@ export function JobsExplorer({
     }
   }
 
-  function commit(nextFilters: JobFilters, requestedJobId?: string | null) {
+  function commit(
+    nextFilters: JobFilters,
+    requestedJobId?: string | null,
+    resetPage = false,
+  ) {
     const current = latestRef.current;
-    const nextJobs = filterJobs(jobs, nextFilters);
+    const candidate = resetPage ? { ...nextFilters, page: 1 } : nextFilters;
+    const nextJobs = filterJobs(jobs, candidate);
+    const nextPage = clampPage(candidate.page, nextJobs.length);
+    const nextPageJobs = getPageSlice(nextJobs, nextPage);
     const nextSelectedId = resolveSelectedJobId(
-      nextJobs.map((job) => job.id),
+      nextPageJobs.map((job) => job.id),
       requestedJobId === undefined ? current.selectedId : requestedJobId,
     );
-    const committedFilters = { ...nextFilters, jobId: nextSelectedId };
+    const committedFilters = {
+      ...candidate,
+      page: nextPage,
+      jobId: nextSelectedId,
+    };
     const nextState = { filters: committedFilters, selectedId: nextSelectedId };
 
     latestRef.current = nextState;
@@ -161,25 +190,29 @@ export function JobsExplorer({
     if (query === current.filters.q && (!query || current.filters.role === null)) {
       return;
     }
-    commit({
-      ...current.filters,
-      q: query,
-      role: query ? null : current.filters.role,
-    });
+    commit(
+      {
+        ...current.filters,
+        q: query,
+        role: query ? null : current.filters.role,
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleSetRole(role: string | null) {
     setSearchInput("");
     const current = latestRef.current;
-    commit({ ...current.filters, q: "", role });
+    commit({ ...current.filters, q: "", role }, undefined, true);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const current = latestRef.current;
     const query = searchInput.trim();
-    if (query !== current.filters.q) {
-      commit({ ...current.filters, q: query });
+    if (query !== current.filters.q || current.filters.page !== 1) {
+      commit({ ...current.filters, q: query }, undefined, true);
     }
   }
 
@@ -191,55 +224,71 @@ export function JobsExplorer({
 
   function handleToggleScope(scope: JobFilters["scopes"][number]) {
     const current = latestRef.current;
-    commit({ ...current.filters, scopes: toggleValue(current.filters.scopes, scope) });
+    commit(
+      { ...current.filters, scopes: toggleValue(current.filters.scopes, scope) },
+      undefined,
+      true,
+    );
   }
 
   function handleToggleCompany(companySlug: string) {
     const current = latestRef.current;
-    commit({
-      ...current.filters,
-      companySlugs: toggleValue(current.filters.companySlugs, companySlug),
-    });
+    commit(
+      {
+        ...current.filters,
+        companySlugs: toggleValue(current.filters.companySlugs, companySlug),
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleToggleCountry(code: string) {
     const current = latestRef.current;
-    commit({
-      ...current.filters,
-      countries: toggleValue(current.filters.countries, code),
-    });
+    commit(
+      {
+        ...current.filters,
+        countries: toggleValue(current.filters.countries, code),
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleToggleTechnology(technology: string) {
     const current = latestRef.current;
-    commit({
-      ...current.filters,
-      technologies: toggleValue(current.filters.technologies, technology),
-    });
+    commit(
+      {
+        ...current.filters,
+        technologies: toggleValue(current.filters.technologies, technology),
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleToggleEmployment(value: EmploymentFilterValue) {
     const current = latestRef.current;
-    commit({
-      ...current.filters,
-      employmentTypes: toggleValue(current.filters.employmentTypes, value),
-    });
+    commit(
+      {
+        ...current.filters,
+        employmentTypes: toggleValue(current.filters.employmentTypes, value),
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleToggleSeniority(value: SeniorityFilterValue) {
     const current = latestRef.current;
-    commit({
-      ...current.filters,
-      seniorities: toggleValue(current.filters.seniorities, value),
-    });
-  }
-
-  function handleToggleExperience(value: JobFilters["experiences"][number]) {
-    const current = latestRef.current;
-    commit({
-      ...current.filters,
-      experiences: toggleValue(current.filters.experiences, value),
-    });
+    commit(
+      {
+        ...current.filters,
+        seniorities: toggleValue(current.filters.seniorities, value),
+      },
+      undefined,
+      true,
+    );
   }
 
   function handleResetSection(section: FilterSection) {
@@ -264,9 +313,6 @@ export function JobsExplorer({
       case "seniority":
         next.seniorities = [];
         break;
-      case "experience":
-        next.experiences = [];
-        break;
       case "scope":
         next.scopes = [];
         break;
@@ -275,12 +321,12 @@ export function JobsExplorer({
         break;
     }
 
-    commit(next);
+    commit(next, undefined, true);
   }
 
   function handleClearAll() {
     setSearchInput("");
-    commit(createEmptyJobFilters());
+    commit(createEmptyJobFilters(), undefined, true);
   }
 
   function handleSelectJob(jobId: string) {
@@ -294,6 +340,12 @@ export function JobsExplorer({
       setSelectedId(jobId);
     });
     replaceUrl(nextFilters, jobId);
+  }
+
+  function handlePageChange(page: number) {
+    const current = latestRef.current;
+    if (page === current.filters.page) return;
+    commit({ ...current.filters, page });
   }
 
   return (
@@ -322,7 +374,6 @@ export function JobsExplorer({
             onToggleTechnology={handleToggleTechnology}
             onToggleEmploymentType={handleToggleEmployment}
             onToggleSeniority={handleToggleSeniority}
-            onToggleExperience={handleToggleExperience}
             onResetSection={handleResetSection}
             onClearAll={handleClearAll}
             onCloseMobileFilters={closeMobileFilters}
@@ -370,11 +421,7 @@ export function JobsExplorer({
                   Straight from verified company career pages.
                 </p>
               </div>
-              <p
-                aria-live="polite"
-                aria-atomic="true"
-                className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink sm:justify-end sm:text-right"
-              >
+              <p className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink sm:justify-end sm:text-right">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-mint-strong" />
                 {filteredJobs.length} of {jobs.length} {jobs.length === 1 ? "role" : "roles"}
               </p>
@@ -415,7 +462,6 @@ export function JobsExplorer({
             onRemoveTechnology={handleToggleTechnology}
             onRemoveEmployment={handleToggleEmployment}
             onRemoveSeniority={handleToggleSeniority}
-            onRemoveExperience={handleToggleExperience}
             onClearAll={handleClearAll}
           />
 
@@ -445,10 +491,20 @@ export function JobsExplorer({
             </div>
           ) : (
             <div className="mt-6">
-              <JobsBoard
-                jobs={filteredJobs}
-                selectedJobId={selectedId}
-                onSelect={handleSelectJob}
+              <div key={filters.page} className="jobs-page-enter">
+                <JobsBoard
+                  jobs={pageJobs}
+                  selectedJobId={selectedId}
+                  page={filters.page}
+                  onSelect={handleSelectJob}
+                />
+              </div>
+              <JobsPagination
+                page={filters.page}
+                total={filteredJobs.length}
+                pageSize={JOBS_PAGE_SIZE}
+                getPageHref={(page) => buildJobsHref({ ...filters, page }, null)}
+                onPageChange={handlePageChange}
               />
             </div>
           )}

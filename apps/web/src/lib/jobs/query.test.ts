@@ -7,7 +7,6 @@ import {
   parseCompanySlugs,
   parseCountries,
   parseEmploymentTypes,
-  parseExperienceBands,
   parseJobFilters,
   parseScopes,
   parseSearchQuery,
@@ -35,9 +34,9 @@ describe("parseJobFilters", () => {
           company: ["fixture-northwind", "Acme Cloud"],
           country: ["fr", "Ireland"],
           tech: ["TypeScript", "React.js", "unknown"],
-          emp: ["full_time", "internship"],
+          emp: ["full_time", "internship", "freelance"],
           level: ["senior", "lead"],
-          exp: ["2-5", "8-plus"],
+          page: "2",
           job: JOB_1,
         },
         { companies: [COMPANY_1, COMPANY_2] },
@@ -50,9 +49,9 @@ describe("parseJobFilters", () => {
       companySlugs: ["fixture-northwind", "fixture-acme-cloud"],
       countries: ["FR", "IE"],
       technologies: ["typescript", "react"],
-      employmentTypes: ["full_time", "internship"],
+      employmentTypes: ["full_time", "internship", "freelance"],
       seniorities: ["senior", "lead"],
-      experiences: ["2-5", "8-plus"],
+      page: 2,
       jobId: JOB_1,
     });
   });
@@ -105,17 +104,13 @@ describe("parseJobFilters", () => {
     expect(parseTechnologies("not-real")).toEqual([]);
   });
 
-  it("parses multiple employment, seniority, and experience values", () => {
-    expect(parseEmploymentTypes(["full_time", "FULL_TIME", "unknown"])).toEqual([
-      "full_time",
-    ]);
+  it("parses multiple employment and seniority values", () => {
+    expect(
+      parseEmploymentTypes(["full_time", "FULL_TIME", "freelance", "unknown"]),
+    ).toEqual(["full_time", "freelance"]);
     expect(parseSeniorities(["senior", "lead", "bogus"])).toEqual([
       "senior",
       "lead",
-    ]);
-    expect(parseExperienceBands(["2-5", "8-plus", "moon"])).toEqual([
-      "2-5",
-      "8-plus",
     ]);
   });
 
@@ -126,6 +121,10 @@ describe("parseJobFilters", () => {
     expect(parseJobFilters({ country: "FRA", tech: "has space" })).toEqual(
       createEmptyJobFilters(),
     );
+    expect(parseJobFilters({ page: "0" }).page).toBe(1);
+    expect(parseJobFilters({ page: "-2" }).page).toBe(1);
+    expect(parseJobFilters({ page: "two" }).page).toBe(1);
+    expect(parseJobFilters({ page: "999999999999999999999" }).page).toBe(1);
   });
 });
 
@@ -145,12 +144,12 @@ describe("buildJobsHref", () => {
       technologies: ["react", "typescript"],
       employmentTypes: ["internship", "full_time"],
       seniorities: ["lead", "senior"],
-      experiences: ["8-plus", "2-5"],
+      page: 3,
       jobId: JOB_1,
     });
 
     expect(href).toBe(
-      `/jobs?q=Engineer&role=Data+Engineer&scope=worldwide&scope=hybrid&company=fixture-acme-cloud&company=fixture-northwind&country=FR&country=IE&tech=react&tech=typescript&emp=full_time&emp=internship&level=senior&level=lead&exp=2-5&exp=8-plus&job=${JOB_1}`,
+      `/jobs?q=Engineer&role=Data+Engineer&scope=worldwide&scope=hybrid&company=fixture-acme-cloud&company=fixture-northwind&country=FR&country=IE&tech=react&tech=typescript&emp=full_time&emp=internship&level=senior&level=lead&page=3&job=${JOB_1}`,
     );
   });
 
@@ -163,9 +162,9 @@ describe("buildJobsHref", () => {
         company: ["fixture-northwind", "fixture-acme-cloud"],
         country: ["FR", "IE"],
         tech: ["react", "kubernetes"],
-        emp: ["internship", "full_time"],
+        emp: ["internship", "full_time", "freelance"],
         level: ["internship", "senior"],
-        exp: ["under-2", "8-plus"],
+        page: "2",
         job: JOB_1,
       },
       { companies: [COMPANY_1, COMPANY_2] },
@@ -176,6 +175,13 @@ describe("buildJobsHref", () => {
       { companies: [COMPANY_1, COMPANY_2] },
     );
     expect(canonical(roundTripped)).toEqual(canonical(filters));
+  });
+
+  it("omits page one and writes deeper pages", () => {
+    expect(buildJobsHref({ ...createEmptyJobFilters(), page: 1 })).toBe("/jobs");
+    expect(buildJobsHref({ ...createEmptyJobFilters(), page: 2 })).toBe(
+      "/jobs?page=2",
+    );
   });
 
   it("writes a role without a free-text query", () => {
@@ -194,7 +200,6 @@ function canonical(filters: ReturnType<typeof createEmptyJobFilters>) {
     technologies: [...filters.technologies].sort(),
     employmentTypes: [...filters.employmentTypes].sort(),
     seniorities: [...filters.seniorities].sort(),
-    experiences: [...filters.experiences].sort(),
   };
 }
 

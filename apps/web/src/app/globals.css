@@ -381,6 +381,17 @@
   }
 }
 
+@keyframes jobs-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer utilities {
   .job-row-enter {
     animation: job-row-enter 0.45s cubic-bezier(0.21, 0.6, 0.35, 1) both;
@@ -388,6 +399,10 @@
 
   .job-panel-enter {
     animation: job-panel-enter 0.24s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+  }
+
+  .jobs-page-enter {
+    animation: jobs-page-enter 0.2s cubic-bezier(0.21, 0.6, 0.35, 1) both;
   }
 
   .text-gradient-flow {
@@ -464,6 +479,7 @@
   .pulse-dot,
   .job-row-enter,
   .job-panel-enter,
+  .jobs-page-enter,
   .text-gradient-flow,
   .ping-soft {
     animation: none !important;

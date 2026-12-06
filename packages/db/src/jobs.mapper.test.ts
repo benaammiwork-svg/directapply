@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getRemoteScopeLabel,
   getSafeApplyUrl,
   mapOpenJob,
-  REMOTE_SCOPE_LABELS,
   type CompanyRow,
   type JobListRow,
 } from "./jobs.mapper";
@@ -23,6 +21,7 @@ const baseRow: JobListRow = {
   country_codes: ["FR", "FR"],
   experience_min_years: 3,
   experience_max_years: 5,
+  description_text: "  Build the product.  ",
 };
 
 const company: CompanyRow = {
@@ -46,7 +45,6 @@ describe("mapOpenJob", () => {
       companyName: "Northwind Labs",
       companySlug: "fixture-northwind",
       remoteScope: "worldwide",
-      remoteScopeLabel: "Worldwide",
       locationRaw: "Remote (Worldwide)",
       applyUrl: "https://example.com/careers/software-engineer",
       employmentType: "full_time",
@@ -56,6 +54,7 @@ describe("mapOpenJob", () => {
       firstSeenAt: "2026-01-04T12:00:00.000Z",
       experienceMinYears: 3,
       experienceMaxYears: 5,
+      descriptionText: "Build the product.",
     });
   });
 
@@ -120,7 +119,6 @@ describe("mapOpenJob", () => {
     ).toMatchObject({
       locationRaw: null,
       remoteScope: "unknown",
-      remoteScopeLabel: "Not specified",
     });
   });
 
@@ -136,11 +134,10 @@ describe("mapOpenJob", () => {
     });
   });
 
-  it("maps every supported remote scope to a label", () => {
-    for (const [scope, label] of Object.entries(REMOTE_SCOPE_LABELS)) {
-      expect(getRemoteScopeLabel(scope)).toBe(label);
-    }
-    expect(getRemoteScopeLabel("unexpected")).toBe("Not specified");
+  it("maps freelance employment", () => {
+    expect(
+      mapOpenJob({ ...baseRow, employment_type: "freelance" }, company),
+    ).toMatchObject({ employmentType: "freelance" });
   });
 });
 

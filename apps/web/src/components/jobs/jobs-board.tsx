@@ -1,7 +1,7 @@
 "use client";
 
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { JobListItem } from "@directapply/db/jobs";
-import { cn } from "@directapply/ui";
 
 import { JobDetails } from "./job-details";
 import { JobRow } from "./job-row";
@@ -9,49 +9,101 @@ import { JobRow } from "./job-row";
 type JobsBoardProps = {
   jobs: JobListItem[];
   selectedJobId: string | null;
-  onSelect: (jobId: string) => void;
+  page: number;
+  onSelect: (jobId: string, revealDetails: boolean) => void;
 };
 
-export function JobsBoard({ jobs, selectedJobId, onSelect }: JobsBoardProps) {
+export function JobsBoard({
+  jobs,
+  selectedJobId,
+  page,
+  onSelect,
+}: JobsBoardProps) {
   const selectedJob =
     jobs.find((job) => job.id === selectedJobId) ?? jobs[0] ?? null;
+  const listRef = useRef<HTMLDivElement>(null);
+  const inlineDetailsRef = useRef<HTMLDivElement>(null);
+  const revealInlineRef = useRef(false);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+  }, [page]);
+
+  useEffect(() => {
+    if (!revealInlineRef.current) return;
+    revealInlineRef.current = false;
+
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    inlineDetailsRef.current?.scrollIntoView({ block: "nearest" });
+  }, [selectedJob?.id]);
 
   if (!selectedJob) return null;
 
-  return (
-    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-8">
-      <div className="min-w-0">
-        <div className="relative pl-5">
-          <span
-            aria-hidden="true"
-            className="absolute top-6 bottom-6 left-[7px] w-px bg-gradient-to-b from-line via-line to-line/30"
-          />
+  function handleRowSelect(jobId: string, revealDetails: boolean) {
+    revealInlineRef.current = revealDetails;
+    onSelect(jobId, revealDetails);
+  }
 
+  function handleListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+    event.preventDefault();
+    const currentIndex = jobs.findIndex((job) => job.id === selectedJob?.id);
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    const nextIndex = Math.min(
+      jobs.length - 1,
+      Math.max(0, (currentIndex < 0 ? 0 : currentIndex) + direction),
+    );
+    const nextJob = jobs[nextIndex];
+    if (!nextJob || nextJob.id === selectedJob?.id) return;
+
+    onSelect(nextJob.id, false);
+    window.requestAnimationFrame(() => {
+      const container = listRef.current;
+      const button = container?.querySelectorAll<HTMLButtonElement>(
+        "[data-job-row]",
+      )[nextIndex];
+      if (!container || !button) return;
+
+      button.focus({ preventScroll: true });
+      const containerRect = container.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+      if (buttonRect.top < containerRect.top) {
+        container.scrollTop -= containerRect.top - buttonRect.top;
+      } else if (buttonRect.bottom > containerRect.bottom) {
+        container.scrollTop += buttonRect.bottom - containerRect.bottom;
+      }
+    });
+  }
+
+  return (
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_350px]">
+      <div className="min-w-0">
+        <div
+          ref={listRef}
+          data-jobs-list
+          onKeyDown={handleListKeyDown}
+          className="max-h-none overflow-visible lg:max-h-[calc(100vh-220px)] lg:overflow-y-auto lg:pr-2 lg:scrollbar-gutter-stable"
+        >
           <ul className="space-y-3" aria-label="Open roles">
             {jobs.map((job, index) => {
               const isSelected = job.id === selectedJob.id;
 
               return (
-                <li key={job.id} className="relative">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute top-7 -left-[18px] z-10 size-2.5 rounded-full border-2 border-white transition-[background-color,box-shadow]",
-                      isSelected
-                        ? "bg-mint-strong shadow-[0_0_0_4px_rgba(15,118,110,0.10)]"
-                        : "bg-line",
-                    )}
-                  />
-
+                <li key={job.id}>
                   <JobRow
                     job={job}
                     index={index}
                     selected={isSelected}
-                    onSelect={onSelect}
+                    onSelect={handleRowSelect}
                   />
 
                   {isSelected ? (
-                    <div className="mt-2.5 lg:hidden">
+                    <div
+                      ref={inlineDetailsRef}
+                      data-job-inline-details
+                      className="mt-2.5 scroll-mt-4 lg:hidden"
+                    >
                       <JobDetails
                         key={selectedJob.id}
                         job={selectedJob}
@@ -67,16 +119,10 @@ export function JobsBoard({ jobs, selectedJobId, onSelect }: JobsBoardProps) {
       </div>
 
       <aside
-        className="hidden min-w-0 lg:block"
         aria-label="Selected job details"
+        className="sticky top-6 hidden max-h-[calc(100vh-48px)] min-w-0 self-start overflow-y-auto overscroll-contain lg:block"
       >
-        <div className="sticky top-6">
-          <JobDetails
-            key={selectedJob.id}
-            job={selectedJob}
-            variant="panel"
-          />
-        </div>
+        <JobDetails key={selectedJob.id} job={selectedJob} variant="panel" />
       </aside>
     </div>
   );

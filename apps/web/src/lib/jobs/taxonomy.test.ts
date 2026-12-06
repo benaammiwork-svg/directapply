@@ -9,8 +9,8 @@ import {
   getCountryName,
   getEmploymentTypeLabel,
   getSeniorityLabel,
+  getRemoteScopeLabel,
   getSeniorityTone,
-  getTechnologyDotTone,
   getTechnologyLabel,
   isCountryCode,
   isEmploymentFilterValue,
@@ -42,14 +42,15 @@ describe("attribute labels", () => {
     expect(getEmploymentTypeLabel("full_time")).toBe("Full-time");
     expect(getEmploymentTypeLabel("part_time")).toBe("Part-time");
     expect(getEmploymentTypeLabel("internship")).toBe("Internship");
-    expect(getEmploymentTypeLabel("unknown")).toBe("Not specified");
+    expect(getEmploymentTypeLabel("freelance")).toBe("Freelance");
+    expect(getEmploymentTypeLabel("unknown")).toBeNull();
     expect(getSeniorityLabel("internship")).toBe("Internship");
     expect(getSeniorityLabel("entry")).toBe("Entry level");
     expect(getSeniorityLabel("junior")).toBe("Junior");
     expect(getSeniorityLabel("mid")).toBe("Mid-level");
     expect(getSeniorityLabel("senior")).toBe("Senior");
     expect(getSeniorityLabel("lead")).toBe("Lead");
-    expect(getSeniorityLabel("unknown")).toBe("Not specified");
+    expect(getSeniorityLabel("unknown")).toBeNull();
   });
 
   it("returns no label for missing values", () => {
@@ -82,20 +83,31 @@ describe("attribute labels", () => {
       "Full-time",
       "Part-time",
       "Internship",
+      "Freelance",
+    ]);
+    expect(REMOTE_SCOPE_OPTIONS.map((option) => option.label)).toEqual([
+      "Worldwide",
+      "Region-wide",
+      "Country-wide",
+      "Hybrid",
+      "On-site",
     ]);
   });
 
-  it("validates filter values, including the published unknown sentinel", () => {
+  it("validates filter values and hides unknown scopes", () => {
     expect(isRemoteScope("worldwide")).toBe(true);
+    expect(isRemoteScope("unknown")).toBe(false);
     expect(isRemoteScope("moon")).toBe(false);
     expect(isEmploymentFilterValue("full_time")).toBe(true);
     expect(isEmploymentFilterValue("unknown")).toBe(false);
     expect(isSeniorityFilterValue("senior")).toBe(true);
     expect(isSeniorityFilterValue("unknown")).toBe(false);
-    expect(REMOTE_SCOPE_OPTIONS).toContainEqual({
-      value: "unknown",
-      label: "Not specified",
-    });
+    expect(REMOTE_SCOPE_OPTIONS.map((option) => option.value)).not.toContain(
+      "unknown",
+    );
+    expect(getRemoteScopeLabel("worldwide")).toBe("Worldwide");
+    expect(getRemoteScopeLabel("unknown")).toBeNull();
+    expect(getRemoteScopeLabel(null)).toBeNull();
   });
 
   it("displays known technology labels and falls back to the slug", () => {
@@ -103,22 +115,9 @@ describe("attribute labels", () => {
     expect(getTechnologyLabel("nodejs")).toBe("Node.js");
     expect(getTechnologyLabel("not-in-vocabulary")).toBe("not-in-vocabulary");
   });
-
-  it("assigns a stable technology dot from the neutral palette", () => {
-    const tones = new Set(
-      ["typescript", "react", "aws", "python", "elixir"].map(
-        getTechnologyDotTone,
-      ),
-    );
-    expect(getTechnologyDotTone("typescript")).toBe(
-      getTechnologyDotTone("typescript"),
-    );
-    expect([...tones].every((tone) => ["bg-brand", "bg-mint-strong", "bg-violet"].includes(tone))).toBe(true);
-  });
 });
 
 describe("input validation", () => {
-
   it("accepts only two-letter uppercase country codes", () => {
     expect(isCountryCode("FR")).toBe(true);
     expect(isCountryCode("fr")).toBe(false);
