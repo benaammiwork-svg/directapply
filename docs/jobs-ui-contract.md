@@ -22,33 +22,39 @@ A full-width header, a full-width fingerprint strip, then three columns.
 ├────────────────────────────────────────────────────────────────┤
 │ FINGERPRINT: summary text and bar                    (full)    │
 ├───────────┬──────────────────────────────────┬─────────────────┤
-│ SIDEBAR   │ LIST (the only thing that scrolls)│ DETAILS         │
-│ 260–280px │ flexible                          │ 320–360px       │
-│ outlined  │                                   │ sticky          │
-│           │                                   │                 │
-│           │ PAGINATION (footer of list column)│                 │
+│ SIDEBAR   │ LIST                             │ DETAILS         │
+│ 260–280px │ flexible                         │ 320–360px       │
+│ outlined  │ normal flow                      │ sticky          │
+│ normal    │                                  │                 │
+│ flow      │ PAGINATION (below the list)      │                 │
 └───────────┴──────────────────────────────────┴─────────────────┘
 
 Rules:
 
-The three columns share one row. Its height is the viewport height minus the header, the fingerprint strip, and the page padding, with a minimum of 560px. The sidebar, list, and details all start at the same top edge and end at the same bottom edge, within 2px.
-Only the list scrolls. On desktop, the sidebar and details never scroll for the fixture data.
-The list scroll container uses min-height: 0 and overflow-y: auto. Its cards have 12px inner padding, so no card is cut at the top or bottom edge. A soft 24px fade at the bottom may indicate more content.
-The details card is position: sticky, with its top equal to the top of the row. Its height is its content height, capped at the row height.
-The sidebar is one outlined panel. At 1440×900 its contents fit without scrolling.
-Pagination sits in a footer directly under the list, with the same width as the list. It is never inside the scroll area and never hidden by it.
-The fingerprint strip spans the full width of the content container, matching the header. It is not limited to the list column.
-On page 1 at 1440×900, the window does not scroll.
+The page scrolls normally, like any website. Nothing on the page is locked to the viewport height.
+
+The sidebar sits in normal flow on the left. It is not sticky. All its filters are reachable by scrolling the page.
+
+The job list sits in normal flow in the middle column. It has no inner scroll area and no fade. All cards are reached by scrolling the page.
+
+Pagination sits directly below the list, inside the same column, with the same width as the list. It is never inside a scroll area and never hidden by one.
+
+The details card is the only sticky element on desktop. Its top is 24px from the viewport top. Its maximum height is calc(100vh - 48px). If its content is taller than that, the card scrolls internally with the thin scrollbar. Otherwise it has no inner scroll.
+
+The sidebar is one outlined panel. All its contents, including the Company search field, are reachable by scrolling the page.
+
+The fingerprint strip and the header span the full content width.
 3. Widths and breakpoints
 Content container: maximum 1344px, 48px side padding at 1280px and above.
 Column gap: 24px.
 1280–1439px: sidebar 260px, details 320px, list takes the rest.
-1024–1279px: no sidebar column. Filters open from a button in a sheet. Two columns: list flexible with a minimum of 420px, details 340px, sticky.
+1024–1279px: no sidebar column. Filters open from a button in a sheet. Two columns: list flexible with a minimum of 420px, details 340px, sticky with the same 24px top and calc(100vh - 48px) maximum height.
 Below 1024px: one column. The filter sheet is used. Details render inline directly under the selected row and are not sticky.
 4. Scrollbars
 Thin: 6px wide, rounded thumb, transparent track.
+The thin scrollbar applies to the details card only, and only when that card overflows.
+The page scrollbar is the browser default style, thinned.
 No arrow buttons anywhere on the page.
-Scoped to /jobs only.
 Visible only when content overflows.
 5. Card content
 
@@ -73,6 +79,7 @@ Use description_text only. If it is empty, show no description section.
 Normalise whitespace. Take the first one or two sentences, capped at 240 characters.
 If the first sentence is longer than 240 characters, cut at the last word boundary before 240 and add an ellipsis.
 Show "Read more" only when the full text is longer than the excerpt. It expands in place, with aria-expanded and aria-controls.
+When "Read more" expands the text inside the sticky details card, the card grows up to its maximum height and then scrolls internally. Never hide text.
 Never generate or rewrite text.
 7. Visual system
 Page background: off-white. The decorative pattern (a hairline grid, one soft glow at the top right, and one arc near the title) sits behind the page only. It never appears behind cards.
@@ -85,12 +92,12 @@ Motion: one 180ms fade when the page changes. No continuous animation. All motio
 
 The ticket fails if any of these fail:
 
-List height equals sidebar height within 2px at 1440×900 and 1280×800.
-Details top equals list top within 2px.
-No card is cut at the top or bottom of the list without the fade.
 Fingerprint width equals header width.
-Pagination is visible without scrolling at 1440×900.
-The window does not scroll at 1440×900 on page 1.
+At 1440×900, scroll the page to the bottom. The sidebar's last field (Company search) is fully visible and not clipped.
+At 1440×900, scroll the page to the middle of the list. The details card top stays at 24px from the viewport top.
+Click a job whose description is longer than the visible card height. Read the full excerpt, using Read more if present. All text must be reachable.
+Scroll the page to the bottom. The pagination appears directly under the last card, and the page does not clip it.
+Scroll the page on the 1024px layout. The sidebar sheet, list, and sticky details behave the same way.
 No arrow buttons on any scrollbar.
 No "Not published" or "Not specified" text on the page.
 No duplicate labels in any row or panel.
@@ -101,9 +108,9 @@ Every screenshot was opened and described.
 Placeholder text of any kind.
 Category headings in the details panel.
 Dark filled badges in lists.
-Full-length descriptions in cards or the details panel.
-Scroll regions inside the details panel on desktop.
-Pagination inside the scroll area.
+Full-length descriptions in row cards. The details panel may reveal the full text through Read more.
+Scroll regions inside the sidebar or the job list on desktop.
+Pagination inside a scroll area.
 Generated or AI-written summaries.
 10. Reporting
 

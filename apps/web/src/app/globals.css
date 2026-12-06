@@ -425,68 +425,26 @@
   }
 }
 
-/* The desktop row is shared by the filter rail, list, and details. */
-.jobs-layout {
-  min-height: 0;
-}
-
-.jobs-sidebar {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-
+/* The page scrolls in normal flow; only the details card is sticky. */
 .jobs-board {
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1024px) {
-  .jobs-page-shell {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .jobs-page-main {
-    min-height: 0;
+  .jobs-board {
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
 }
 
 @media (min-width: 1280px) {
   .jobs-layout {
     grid-template-columns: 260px minmax(0, 1fr);
-    min-height: 560px;
   }
 }
 
 @media (min-width: 1440px) {
   .jobs-layout {
     grid-template-columns: 280px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .jobs-board {
-    height: 100%;
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
-
-  .jobs-list-column,
-  .jobs-details {
-    height: 100%;
-    min-height: 0;
-  }
-
-  .jobs-details {
-    overflow: visible;
-  }
-
-  .jobs-details > div {
-    max-height: 100%;
-  }
-
-  .jobs-list-scroll {
-    min-height: 0;
-    overflow-y: auto;
   }
 }
 
@@ -502,49 +460,44 @@
   }
 }
 
-.jobs-list-fade {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 24px;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(247, 248, 246, 0) 0%,
-    #f7f8f6 92%
-  );
-  border-radius: 0 0 14px 14px;
-}
-
-/* Scoped to the jobs list and desktop details panel. */
-.jobs-scroll {
+/* The detail card's own scrollbar, visible only when its content overflows. */
+.jobs-details-scroll {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
+  overscroll-behavior: contain;
 }
 
-.jobs-scroll::-webkit-scrollbar {
+.jobs-details-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.jobs-scroll::-webkit-scrollbar-track {
+.jobs-details-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.jobs-scroll::-webkit-scrollbar-thumb {
+.jobs-details-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background-color: #cbd5e1;
 }
 
-.jobs-scroll::-webkit-scrollbar-thumb:hover {
+.jobs-details-scroll::-webkit-scrollbar-thumb:hover {
   background-color: #94a3b8;
 }
 
-.jobs-scroll::-webkit-scrollbar-button {
+.jobs-details-scroll::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Keep the page's native scrollbar, but thinner on /jobs. */
+:root:has(.jobs-page-shell) {
+  scrollbar-width: thin;
+}
+
+:root:has(.jobs-page-shell)::-webkit-scrollbar-button {
+  display: none;
 }
 
 /* Jobs filters: a normal in-flow form without JavaScript, a sheet with it. */

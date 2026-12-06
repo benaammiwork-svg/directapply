@@ -347,6 +347,7 @@ export function JobsExplorer({
     const current = latestRef.current;
     if (page === current.filters.page) return;
     commit({ ...current.filters, page });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   return (
@@ -434,7 +435,7 @@ export function JobsExplorer({
           aria-modal={mobileOpen ? true : undefined}
           data-job-filters
           data-mobile-open={mobileOpen ? "true" : "false"}
-          className="jobs-sidebar hidden min-h-0 min-w-0 xl:block"
+          className="jobs-sidebar hidden min-w-0 self-start xl:block"
         >
           <FilterPanel
             filters={filters}
@@ -496,7 +497,6 @@ export function JobsExplorer({
               <JobsBoard
                 jobs={pageJobs}
                 selectedJobId={selectedId}
-                page={filters.page}
                 onSelect={handleSelectJob}
                 pagination={
                   <JobsPagination

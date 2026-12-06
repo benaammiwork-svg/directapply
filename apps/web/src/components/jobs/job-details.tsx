@@ -87,14 +87,22 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
       aria-atomic="true"
       className={cn(
         "relative overflow-hidden rounded-2xl border border-line/90 bg-white shadow-[0_22px_54px_-38px_rgba(10,18,34,0.34),0_1px_2px_rgba(10,18,34,0.04)]",
-        variant === "panel" && "lg:sticky lg:top-0 lg:max-h-full",
+        variant === "panel" &&
+          "lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100vh-3rem)] lg:flex-col",
       )}
     >
       <span
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-brand via-mint to-violet"
       />
-      <div className="relative p-5">
+      <div
+        data-job-details-scroll={variant}
+        className={cn(
+          "relative p-5",
+          variant === "panel" &&
+            "jobs-details-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <CompanyLogo
             name={job.companyName}
