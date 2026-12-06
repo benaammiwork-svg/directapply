@@ -81,13 +81,17 @@ export function getJobLocationDisplay(job: JobListItem): {
   };
 }
 
+function getTechnologyLabels(technologies: readonly string[]): string[] {
+  return dedupeVisibleLabels(
+    technologies.map((slug) => ({ kind: slug, label: getTechnologyLabel(slug) })),
+  ).map((label) => label.label);
+}
+
 export function getTechnologyFooter(
   technologies: readonly string[],
   limit = 3,
 ): { labels: string[]; hiddenCount: number } {
-  const labels = dedupeVisibleLabels(
-    technologies.map((slug) => ({ kind: slug, label: getTechnologyLabel(slug) })),
-  ).map((label) => label.label);
+  const labels = getTechnologyLabels(technologies);
 
   return {
     labels: labels.slice(0, limit),
@@ -95,6 +99,56 @@ export function getTechnologyFooter(
   };
 }
 
+/**
+ * Formats the compact middle-dot line used by rows and details. Rows pass a
+ * limit so the overflow becomes an explicit count; details omit the limit.
+ */
+export function formatTechnologyLine(
+  technologies: readonly string[],
+  limit?: number,
+): string | null {
+  const labels = getTechnologyLabels(technologies);
+  if (labels.length === 0) return null;
+
+  const shown =
+    typeof limit === "number" ? labels.slice(0, Math.max(0, limit)) : labels;
+  if (shown.length === 0) return null;
+
+  const hiddenCount = labels.length - shown.length;
+  return `${shown.join(" · ")}${hiddenCount > 0 ? ` +${hiddenCount}` : ""}`;
+}
+
+export type JobCardModel = {
+  companyName: string;
+  title: string;
+  badges: JobMetaLabel[];
+  technologyLine: string | null;
+};
+
+/** The fixed four-slot card model used by every row. */
+export function getJobCardModel(job: JobListItem): JobCardModel {
+  return {
+    companyName: job.companyName,
+    title: job.title,
+    badges: getJobMetaLabels(job),
+    technologyLine: formatTechnologyLine(job.technologies, 3),
+  };
+}
+
 export function getJobDescription(job: JobListItem): string | null {
   return job.descriptionText?.trim() || null;
+}
+
+/** Rejects non-http(s) and malformed apply links at the render boundary. */
+export function getSafeApplyHref(value: string | null | undefined): string | null {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
 }

@@ -52,10 +52,18 @@ describe("page summary", () => {
 });
 
 describe("page items", () => {
-  it("lists every page when there are at most seven", () => {
+  it("lists every page when there are at most five", () => {
     expect(getPageItems(1, 1)).toEqual([1]);
     expect(getPageItems(2, 3)).toEqual([1, 2, 3]);
-    expect(getPageItems(1, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(getPageItems(1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(getPageItems(1, 7)).toEqual([
+      1,
+      2,
+      3,
+      4,
+      "ellipsis-end",
+      7,
+    ]);
   });
 
   it("uses ellipses only where pages are skipped", () => {
@@ -64,7 +72,6 @@ describe("page items", () => {
       2,
       3,
       4,
-      5,
       "ellipsis-end",
       20,
     ]);
@@ -80,7 +87,6 @@ describe("page items", () => {
     expect(getPageItems(19, 20)).toEqual([
       1,
       "ellipsis-start",
-      16,
       17,
       18,
       19,
@@ -91,18 +97,29 @@ describe("page items", () => {
       2,
       3,
       4,
-      5,
       "ellipsis-end",
       20,
     ]);
     expect(getPageItems(20, 20)).toEqual([
       1,
       "ellipsis-start",
-      16,
       17,
       18,
       19,
       20,
     ]);
+  });
+});
+
+describe("page item count", () => {
+  it("never renders more than five numbered page buttons", () => {
+    for (const total of [1, 2, 5, 6, 7, 10, 20, 99]) {
+      for (let page = 1; page <= total; page += 1) {
+        const numeric = getPageItems(page, total).filter(
+          (item): item is number => typeof item === "number",
+        );
+        expect(numeric.length).toBeLessThanOrEqual(5);
+      }
+    }
   });
 });

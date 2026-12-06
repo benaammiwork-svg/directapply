@@ -112,7 +112,7 @@ export function FilterPanel({
             onClick={onCloseMobileFilters}
             data-filters-close
             aria-label="Close filters"
-            className="grid size-8 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none lg:hidden"
+            className="grid size-8 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none xl:hidden"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

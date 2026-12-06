@@ -24,6 +24,7 @@ import {
 import {
   clampPage,
   getPageSlice,
+  getPageSummary,
   JOBS_PAGE_SIZE,
 } from "@/lib/jobs/pagination";
 import { buildJobsHref, MAX_SEARCH_LENGTH } from "@/lib/jobs/query";
@@ -133,7 +134,7 @@ export function JobsExplorer({
   }, [mobileOpen, closeMobileFilters]);
 
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1024px)");
+    const query = window.matchMedia("(min-width: 1280px)");
     function onChange(event: MediaQueryListEvent) {
       if (event.matches) setMobileOpen(false);
     }
@@ -350,7 +351,7 @@ export function JobsExplorer({
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[280px_minmax(0,1fr)] xl:items-start xl:gap-8">
         <aside
           id="job-filters"
           aria-label="Job filters"
@@ -358,7 +359,7 @@ export function JobsExplorer({
           aria-modal={mobileOpen ? true : undefined}
           data-job-filters
           data-mobile-open={mobileOpen ? "true" : "false"}
-          className="min-w-0 lg:sticky lg:top-4 lg:self-start"
+          className="hidden min-w-0 xl:sticky xl:top-4 xl:block xl:self-start"
         >
           <FilterPanel
             filters={filters}
@@ -391,7 +392,7 @@ export function JobsExplorer({
         />
 
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3 lg:hidden">
+          <div className="flex items-center justify-between gap-3 xl:hidden">
             <button
               ref={triggerRef}
               type="button"
@@ -411,29 +412,33 @@ export function JobsExplorer({
             </button>
           </div>
 
-          <div className="mt-4 flex flex-col gap-3 border-b border-line pb-4 lg:mt-0">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-ink">
-                  Latest open roles
-                </h2>
-                <p className="mt-1 text-[12px] leading-5 text-ink-soft">
-                  Straight from verified company career pages.
-                </p>
-              </div>
-              <p className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink sm:justify-end sm:text-right">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-mint-strong" />
-                {filteredJobs.length} of {jobs.length} {jobs.length === 1 ? "role" : "roles"}
+          <div className="mt-3 flex flex-col gap-3 border-b border-line pb-3.5 xl:mt-0 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-ink">
+                Latest open roles
+              </h2>
+              <p
+                data-jobs-summary
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                className="mt-1 text-[12px] leading-5 font-medium text-ink-soft"
+              >
+                {getPageSummary(
+                  filteredJobs.length,
+                  filters.page,
+                  JOBS_PAGE_SIZE,
+                )}
               </p>
             </div>
 
             <div
               role="group"
               aria-label="Filter fingerprint"
-              className="flex items-center gap-2.5"
+              className="flex w-full shrink-0 items-center gap-2.5 sm:w-[260px]"
             >
               <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em] text-ink-soft/55 uppercase">
-                Filter fingerprint
+                Fingerprint
               </span>
               <span
                 aria-hidden="true"
@@ -445,7 +450,7 @@ export function JobsExplorer({
                 />
               </span>
               <span className="shrink-0 text-[9.5px] font-medium text-ink-soft/60 tabular-nums">
-                {filteredJobs.length} of {jobs.length} matches
+                {filteredJobs.length} of {jobs.length}
               </span>
             </div>
           </div>
@@ -490,22 +495,24 @@ export function JobsExplorer({
               </div>
             </div>
           ) : (
-            <div className="mt-6">
-              <div key={filters.page} className="jobs-page-enter">
+            <div className="mt-4">
+              <div key={filters.page} className="jobs-list-enter">
                 <JobsBoard
                   jobs={pageJobs}
                   selectedJobId={selectedId}
                   page={filters.page}
                   onSelect={handleSelectJob}
+                  pagination={
+                    <JobsPagination
+                      page={filters.page}
+                      total={filteredJobs.length}
+                      pageSize={JOBS_PAGE_SIZE}
+                      getPageHref={(page) => buildJobsHref({ ...filters, page }, null)}
+                      onPageChange={handlePageChange}
+                    />
+                  }
                 />
               </div>
-              <JobsPagination
-                page={filters.page}
-                total={filteredJobs.length}
-                pageSize={JOBS_PAGE_SIZE}
-                getPageHref={(page) => buildJobsHref({ ...filters, page }, null)}
-                onPageChange={handlePageChange}
-              />
             </div>
           )}
         </div>

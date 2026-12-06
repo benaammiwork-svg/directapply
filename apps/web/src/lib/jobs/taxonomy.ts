@@ -73,7 +73,7 @@ const SENIORITY_TONES: Record<Seniority, string> = {
   junior: "border-violet/25 bg-violet-soft text-violet-strong",
   mid: "border-brand/40 bg-brand/10 text-brand-strong",
   senior: "border-violet/40 bg-violet/15 text-violet-strong",
-  lead: "border-ink/15 bg-ink text-white",
+  lead: "border-ink/20 bg-surface text-ink",
   unknown: "border-line bg-surface text-ink-soft",
 };
 

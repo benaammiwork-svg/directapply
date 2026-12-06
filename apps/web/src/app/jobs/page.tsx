@@ -51,13 +51,13 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important;margin-top:4px !important;height:24px !important}@media (max-width:1023px){[data-job-filters]{display:block !important;position:static !important;width:auto !important;max-width:none !important;overflow:visible !important;border:0 !important;background:transparent !important;box-shadow:none !important}[data-filters-trigger],[data-filters-backdrop],[data-filters-close]{display:none !important}}",
+              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important;margin-top:4px !important;height:24px !important}@media (max-width:1279px){[data-job-filters]{display:block !important;position:static !important;width:auto !important;max-width:none !important;height:auto !important;max-height:none !important;overflow:visible !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}[data-filters-trigger],[data-filters-backdrop],[data-filters-close]{display:none !important}}",
           }}
         />
       </noscript>
 
       <header className="border-b border-line/80 bg-white">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[85rem] items-center justify-between gap-4 px-5 py-3 sm:px-8">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-lg px-1 py-1 transition-opacity hover:opacity-80 focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
@@ -82,7 +82,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       <main id="main" className="jobs-page-main relative flex-1">
         <div aria-hidden="true" className="jobs-page-pattern" />
 
-        <div className="relative mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
+        <div className="relative mx-auto w-full max-w-[85rem] px-5 pt-4 pb-4 sm:px-8 sm:pt-5 sm:pb-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="relative max-w-2xl">
               <span
@@ -96,10 +96,10 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
               <p className="text-[11px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
                 Jobs
               </p>
-              <h1 className="mt-2 text-balance text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[2.5rem]">
+              <h1 className="mt-1.5 text-balance text-[2rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[2.35rem]">
                 Open <span className="text-gradient-brand">jobs</span>
               </h1>
-              <p className="mt-2.5 max-w-xl text-pretty text-[13.5px] leading-6 text-ink-soft">
+              <p className="mt-2 max-w-xl text-pretty text-[13px] leading-5.5 text-ink-soft">
                 Roles from verified companies, each linking straight to the
                 employer&apos;s own application page.
               </p>
@@ -119,7 +119,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
             </div>
           </div>
 
-          <section className="mt-5 sm:mt-6" aria-label="Open roles">
+          <section className="mt-3 sm:mt-4" aria-label="Open roles">
             {loadFailed ? (
               <StateCard
                 tone="error"

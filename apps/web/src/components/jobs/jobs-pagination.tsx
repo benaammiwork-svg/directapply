@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@directapply/ui";
 
-import { getPageItems, getPageSummary } from "@/lib/jobs/pagination";
+import { getPageItems } from "@/lib/jobs/pagination";
 
 type JobsPaginationProps = {
   page: number;
@@ -50,37 +50,27 @@ export function JobsPagination({
     <nav
       aria-label="Job pages"
       data-jobs-pagination
-      className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between"
+      className="mt-4 flex justify-center"
     >
-      <p
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="text-[11px] leading-5 font-medium text-ink-soft"
-      >
-        {getPageSummary(total, page, pageSize)}
-      </p>
-
-      <div className="flex items-center justify-between gap-2 sm:justify-end">
+      <div className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-white p-1 shadow-[0_1px_2px_rgba(10,18,34,0.04)]">
         <PageLink
           href={getPageHref(previousPage)}
           disabled={page <= 1}
           label="Previous page"
           onClick={(event) => handleClick(event, previousPage)}
-          compact
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Previous</span>
         </PageLink>
 
-        <ul className="flex items-center gap-0.5 sm:gap-1">
+        <ul className="hidden items-center gap-0.5 sm:flex" aria-label="Pages">
           {items.map((item) => {
             if (typeof item !== "number") {
               return (
                 <li key={item}>
                   <span
                     aria-hidden="true"
-                    className="grid size-7 place-items-center text-[11px] text-ink-soft/55 sm:size-9"
+                    className="grid size-7 place-items-center text-[11px] text-ink-soft/55 sm:size-8"
                   >
                     …
                   </span>
@@ -96,7 +86,7 @@ export function JobsPagination({
                   <span
                     aria-current="page"
                     aria-label={`Page ${item}, current page`}
-                    className="grid size-7 place-items-center rounded-lg bg-ink text-[11px] font-semibold text-white tabular-nums sm:size-9"
+                    className="grid size-7 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white tabular-nums sm:size-8"
                   >
                     {item}
                   </span>
@@ -105,7 +95,7 @@ export function JobsPagination({
                     href={getPageHref(item)}
                     aria-label={`Page ${item}`}
                     onClick={(event) => handleClick(event, item)}
-                    className="grid size-7 place-items-center rounded-lg border border-line bg-white text-[11px] font-semibold text-ink-soft tabular-nums transition-colors hover:border-brand/25 hover:bg-brand-soft hover:text-brand-strong focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none sm:size-9"
+                    className="grid size-7 place-items-center rounded-full text-[11px] font-semibold text-ink-soft tabular-nums transition-colors hover:bg-brand-soft hover:text-brand-strong focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none sm:size-8"
                   >
                     {item}
                   </a>
@@ -115,12 +105,18 @@ export function JobsPagination({
           })}
         </ul>
 
+        <span
+          className="px-2 text-[11px] font-semibold text-ink-soft tabular-nums sm:hidden"
+          aria-label={`Page ${page} of ${pageCount}`}
+        >
+          {page} / {pageCount}
+        </span>
+
         <PageLink
           href={getPageHref(nextPage)}
           disabled={page >= pageCount}
           label="Next page"
           onClick={(event) => handleClick(event, nextPage)}
-          compact
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -134,23 +130,20 @@ function PageLink({
   href,
   disabled,
   label,
-  compact,
   onClick,
   children,
 }: {
   href: string;
   disabled: boolean;
   label: string;
-  compact?: boolean;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   children: ReactNode;
 }) {
   const className = cn(
-    "inline-flex h-7 items-center justify-center gap-1 rounded-lg border border-line bg-white px-1.5 text-[11px] font-semibold text-ink-soft transition-colors focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none sm:h-9 sm:px-2.5",
+    "inline-flex h-8 items-center justify-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none",
     disabled
-      ? "pointer-events-none opacity-40"
-      : "hover:border-brand/25 hover:bg-brand-soft hover:text-brand-strong",
-    compact && "w-7 sm:w-auto",
+      ? "cursor-not-allowed text-ink-soft/35"
+      : "text-ink-soft hover:bg-brand-soft hover:text-brand-strong",
   );
 
   if (disabled) {

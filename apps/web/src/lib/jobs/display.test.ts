@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   dedupeVisibleLabels,
+  formatTechnologyLine,
+  getJobCardModel,
   getJobDescription,
   getJobLocationDisplay,
   getJobMetaLabels,
+  getSafeApplyHref,
   getTechnologyFooter,
 } from "./display";
 
@@ -122,5 +125,98 @@ describe("getJobDescription", () => {
     );
     expect(getJobDescription({ ...baseJob, descriptionText: "   " })).toBeNull();
     expect(getJobDescription(baseJob)).toBeNull();
+  });
+});
+
+describe("getTechnologyFooter and formatTechnologyLine", () => {
+  it("formats three names with middle dots", () => {
+    expect(formatTechnologyLine(["typescript", "react", "nodejs"], 3)).toBe(
+      "TypeScript · React · Node.js",
+    );
+  });
+
+  it("adds +N after more than three names", () => {
+    expect(
+      formatTechnologyLine(["typescript", "react", "nodejs", "python", "aws"]),
+    ).toBe("TypeScript · React · Node.js · Python · AWS");
+    expect(
+      formatTechnologyLine(
+        ["typescript", "react", "nodejs", "python", "aws"],
+        3,
+      ),
+    ).toBe("TypeScript · React · Node.js +2");
+  });
+
+  it("handles a single name and an empty list", () => {
+    expect(formatTechnologyLine(["react"], 3)).toBe("React");
+    expect(formatTechnologyLine([], 3)).toBeNull();
+  });
+});
+
+describe("getJobCardModel", () => {
+  it("returns all four slots in order", () => {
+    expect(
+      getJobCardModel({
+        ...baseJob,
+        employmentType: "full_time",
+        seniority: "mid",
+        remoteScope: "worldwide",
+        technologies: ["typescript", "react", "nodejs", "python"],
+      }),
+    ).toEqual({
+      companyName: "Lumen Labs",
+      title: "Frontend Developer",
+      badges: [
+        { kind: "employment", label: "Full-time" },
+        { kind: "seniority", label: "Mid-level" },
+        { kind: "remote", label: "Worldwide" },
+      ],
+      technologyLine: "TypeScript · React · Node.js +1",
+    });
+  });
+
+  it("removes the employment slot when it is unpublished", () => {
+    expect(
+      getJobCardModel({ ...baseJob, employmentType: null }).badges,
+    ).toEqual([
+      { kind: "seniority", label: "Internship" },
+      { kind: "remote", label: "Worldwide" },
+    ]);
+  });
+
+  it("removes the seniority slot when it is unpublished", () => {
+    expect(
+      getJobCardModel({ ...baseJob, seniority: null }).badges,
+    ).toEqual([
+      { kind: "employment", label: "Internship" },
+      { kind: "remote", label: "Worldwide" },
+    ]);
+  });
+
+  it("suppresses a duplicate employment and seniority label", () => {
+    expect(getJobCardModel(baseJob).badges).toEqual([
+      { kind: "employment", label: "Internship" },
+      { kind: "remote", label: "Worldwide" },
+    ]);
+  });
+
+  it("shows no remote badge for an unknown remote scope", () => {
+    expect(
+      getJobCardModel({ ...baseJob, remoteScope: "unknown" }).badges,
+    ).toEqual([{ kind: "employment", label: "Internship" }]);
+  });
+});
+
+describe("getSafeApplyHref", () => {
+  it("accepts only http and https URLs", () => {
+    expect(getSafeApplyHref("https://example.com/careers/role")).toBe(
+      "https://example.com/careers/role",
+    );
+    expect(getSafeApplyHref("http://example.com/role")).toBe(
+      "http://example.com/role",
+    );
+    expect(getSafeApplyHref("javascript:alert(1)")).toBeNull();
+    expect(getSafeApplyHref("not a url")).toBeNull();
+    expect(getSafeApplyHref(null)).toBeNull();
   });
 });

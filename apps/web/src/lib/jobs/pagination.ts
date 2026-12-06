@@ -49,32 +49,36 @@ export function getPageSummary(
 
 export function getPageItems(current: number, total: number): PageItem[] {
   if (total <= 0) return [];
-  if (total <= 7) {
+  if (total <= 5) {
     return Array.from({ length: total }, (_, index) => index + 1);
   }
 
   const clamped = Math.min(total, Math.max(1, Math.trunc(current)));
-  const pages = new Set<number>([1, total, clamped - 1, clamped, clamped + 1]);
+  const first = 1;
+  const last = total;
 
   if (clamped <= 3) {
-    for (let page = 2; page <= 5; page += 1) pages.add(page);
+    return [first, 2, 3, 4, "ellipsis-end", last];
   }
+
   if (clamped >= total - 2) {
-    for (let page = total - 4; page < total; page += 1) pages.add(page);
+    return [
+      first,
+      "ellipsis-start",
+      total - 3,
+      total - 2,
+      total - 1,
+      last,
+    ];
   }
 
-  const sorted = [...pages]
-    .filter((page) => page >= 1 && page <= total)
-    .sort((a, b) => a - b);
-  const items: PageItem[] = [];
-
-  sorted.forEach((page, index) => {
-    const previous = sorted[index - 1];
-    if (previous !== undefined && page - previous > 1) {
-      items.push(previous === 1 ? "ellipsis-start" : "ellipsis-end");
-    }
-    items.push(page);
-  });
-
-  return items;
+  return [
+    first,
+    "ellipsis-start",
+    clamped - 1,
+    clamped,
+    clamped + 1,
+    "ellipsis-end",
+    last,
+  ];
 }
