@@ -41,6 +41,7 @@ type FilterPanelProps = {
   onClearAll: () => void;
   onCloseMobileFilters: () => void;
   closeButtonRef: RefObject<HTMLButtonElement | null>;
+  activeFilters?: ReactNode;
 };
 
 export function FilterPanel({
@@ -61,6 +62,7 @@ export function FilterPanel({
   onClearAll,
   onCloseMobileFilters,
   closeButtonRef,
+  activeFilters,
 }: FilterPanelProps) {
   const countryCounts = new Map(
     facets.countries.map((country) => [country.code, country.count]),
@@ -79,11 +81,11 @@ export function FilterPanel({
       action="/jobs"
       aria-label="Filter jobs"
       onSubmit={onSubmit}
-      className="relative flex h-full flex-col overflow-visible rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(10,18,34,0.03)] xl:justify-between"
+      className="relative overflow-visible rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(10,18,34,0.03)]"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.02em] text-ink">
+          <h2 id="job-filters-heading" className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.02em] text-ink">
             Filters
             {activeCount > 0 ? (
               <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1.5 text-[9px] font-semibold text-white tabular-nums">
@@ -109,16 +111,20 @@ export function FilterPanel({
             onClick={onCloseMobileFilters}
             data-filters-close
             aria-label="Close filters"
-            className="grid size-7 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none xl:hidden"
+            className="grid size-7 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
+      {activeFilters}
+
+      <div data-filters-grid className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
       <FilterSection
         id="search"
         title="Search"
+        className="lg:col-span-3 lg:col-start-1 lg:row-start-1"
         activeCount={(filters.q ? 1 : 0) + (filters.role ? 1 : 0)}
         onReset={() => onResetSection("search")}
       >
@@ -141,6 +147,7 @@ export function FilterPanel({
       <FilterSection
         id="country"
         title="Country"
+        className="lg:col-span-3 lg:col-start-4 lg:row-start-1"
         activeCount={filters.countries.length}
         onReset={() => onResetSection("country")}
       >
@@ -159,6 +166,7 @@ export function FilterPanel({
       <FilterSection
         id="technologies"
         title="Technology"
+        className="lg:col-span-3 lg:col-start-7 lg:row-start-1"
         activeCount={filters.technologies.length}
         onReset={() => onResetSection("technologies")}
       >
@@ -177,6 +185,7 @@ export function FilterPanel({
       <FilterSection
         id="seniority"
         title="Seniority"
+        className="lg:col-span-4 lg:col-start-1 lg:row-start-2"
         activeCount={filters.seniorities.length}
         onReset={() => onResetSection("seniority")}
       >
@@ -196,6 +205,7 @@ export function FilterPanel({
       <FilterSection
         id="employment"
         title="Employment type"
+        className="lg:col-span-4 lg:col-start-5 lg:row-start-2"
         activeCount={filters.employmentTypes.length}
         onReset={() => onResetSection("employment")}
       >
@@ -216,6 +226,7 @@ export function FilterPanel({
       <FilterSection
         id="scope"
         title="Remote scope"
+        className="lg:col-span-4 lg:col-start-9 lg:row-start-2"
         activeCount={filters.scopes.length}
         onReset={() => onResetSection("scope")}
       >
@@ -235,6 +246,7 @@ export function FilterPanel({
       <FilterSection
         id="company"
         title="Company"
+        className="lg:col-span-3 lg:col-start-10 lg:row-start-1"
         activeCount={filters.companySlugs.length}
         onReset={() => onResetSection("company")}
       >
@@ -249,6 +261,8 @@ export function FilterPanel({
           onRemove={onToggleCompany}
         />
       </FilterSection>
+
+      </div>
 
       <button
         type="submit"
@@ -266,18 +280,20 @@ function FilterSection({
   title,
   activeCount,
   onReset,
+  className,
   children,
 }: {
   id: string;
   title: string;
   activeCount: number;
   onReset: () => void;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <section
       aria-labelledby={`${id}-filter-heading`}
-      className="border-b border-line py-1.5 last:border-b-0"
+      className={`min-w-0 rounded-xl border border-line/80 bg-surface/30 px-3 py-2.5${className ? ` ${className}` : ""}`}
     >
       <div className="flex min-h-3.5 items-center justify-between gap-2">
         <h3

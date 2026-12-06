@@ -24,6 +24,7 @@ type FilterPillsProps = {
   onRemoveEmployment: (value: JobFilters["employmentTypes"][number]) => void;
   onRemoveSeniority: (value: JobFilters["seniorities"][number]) => void;
   onClearAll: () => void;
+  showClearAll?: boolean;
 };
 
 type Pill = { key: string; label: string; onRemove: () => void };
@@ -41,6 +42,7 @@ export function FilterPills({
   onRemoveEmployment,
   onRemoveSeniority,
   onClearAll,
+  showClearAll = true,
 }: FilterPillsProps) {
   const pills: Pill[] = [];
 
@@ -138,14 +140,16 @@ export function FilterPills({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        data-js-only
-        onClick={onClearAll}
-        className="ml-1 rounded-full px-2 py-1 text-[10.5px] font-semibold text-ink-soft transition-colors hover:bg-surface hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-      >
-        Clear all
-      </button>
+      {showClearAll ? (
+        <button
+          type="button"
+          data-js-only
+          onClick={onClearAll}
+          className="ml-1 rounded-full px-2 py-1 text-[10.5px] font-semibold text-ink-soft transition-colors hover:bg-surface hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+        >
+          Clear all
+        </button>
+      ) : null}
     </div>
   );
 }

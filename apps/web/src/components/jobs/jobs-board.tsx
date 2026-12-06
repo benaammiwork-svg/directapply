@@ -50,6 +50,7 @@ export function JobsBoard({
   return (
     <div
       data-jobs-board
+      data-jobs-content-row
       className="jobs-board grid min-w-0 grid-cols-1 gap-6"
     >
       <div data-jobs-list className="jobs-list-column min-w-0">

@@ -51,7 +51,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important;margin-top:4px !important;height:24px !important}@media (max-width:1279px){[data-job-filters]{display:block !important;position:static !important;width:auto !important;max-width:none !important;height:auto !important;max-height:none !important;overflow:visible !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}[data-filters-trigger],[data-filters-backdrop],[data-filters-close]{display:none !important}}",
+              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important;margin-top:4px !important;height:24px !important}@media (max-width:1023px){[data-job-filters]{display:block !important}[data-filters-trigger],[data-filters-close]{display:none !important}}",
           }}
         />
       </noscript>

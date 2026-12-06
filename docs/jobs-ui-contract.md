@@ -15,41 +15,46 @@ Take screenshots at 1440×900, 1280×800, 1024×768, and 390×844. Save them out
 Open each screenshot and write one plain sentence describing what is wrong, if anything. Do not skip this step.
 2. Desktop layout (1280px and above)
 
-A full-width header, a full-width fingerprint strip, then three columns.
+The page reads from top to bottom in this order:
 
-┌────────────────────────────────────────────────────────────────┐
-│ HEADER: eyebrow, title, subtitle, sample-data note   (full)    │
-├────────────────────────────────────────────────────────────────┤
-│ FINGERPRINT: summary text and bar                    (full)    │
-├───────────┬──────────────────────────────────┬─────────────────┤
-│ SIDEBAR   │ LIST                             │ DETAILS         │
-│ 260–280px │ flexible                         │ 320–360px       │
-│ outlined  │ normal flow                      │ sticky          │
-│ normal    │                                  │                 │
-│ flow      │ PAGINATION (below the list)      │                 │
-└───────────┴──────────────────────────────────┴─────────────────┘
-
-Rules:
+1. Header: eyebrow, title, subtitle, sample-data note. Full content width.
+2. Results bar: the "Showing X to Y of Z roles" summary on the left and the fingerprint strip on the right, in one row across the full content width.
+3. Filter band: a full-width panel containing the same filters as before, in this order: Search, Country, Technology, Seniority, Employment type, Remote scope, Company. The band is in normal flow and is NOT sticky.
+   - Row one: the typeahead fields (Search, Country, Technology, Company) in a four-column grid.
+   - Row two: the checkbox groups (Seniority, Employment type, Remote scope) in a three-column grid.
+   - Each group keeps its label, counts, and reset control. Clear all stays visible in the band header.
+   - No control may be clipped or hidden behind a scroll area inside the band.
+4. Content row: two columns below the filter band, starting at the same top edge.
+   - List column on the left, taking the remaining width. It has no inner scroll area.
+   - Details column on the right. It is the only sticky element on desktop.
+5. Pagination: directly below the list, inside the list column.
 
 The page scrolls normally, like any website. Nothing on the page is locked to the viewport height.
 
-The sidebar sits in normal flow on the left. It is not sticky. All its filters are reachable by scrolling the page.
+The header and the results bar span the full content width.
 
-The job list sits in normal flow in the middle column. It has no inner scroll area and no fade. All cards are reached by scrolling the page.
+The desktop stack is:
 
-Pagination sits directly below the list, inside the same column, with the same width as the list. It is never inside a scroll area and never hidden by one.
+┌────────────────────────────────────────────────────────────────┐
+│ HEADER: eyebrow, title, subtitle, sample-data note            │
+├────────────────────────────────────────────────────────────────┤
+│ RESULTS BAR: summary                          fingerprint     │
+├────────────────────────────────────────────────────────────────┤
+│ FILTER BAND: Search  Country  Technology  Company              │
+│              Seniority  Employment type  Remote scope          │
+├───────────────────────────────┬────────────────────────────────┤
+│ LIST (normal flow)            │ DETAILS (sticky)               │
+│                               │ top: 24px                      │
+│ PAGINATION (below the list)   │ max-height: calc(100vh - 48px) │
+└───────────────────────────────┴────────────────────────────────┘
 
 The details card is the only sticky element on desktop. Its top is 24px from the viewport top. Its maximum height is calc(100vh - 48px). If its content is taller than that, the card scrolls internally with the thin scrollbar. Otherwise it has no inner scroll.
 
-The sidebar is one outlined panel. All its contents, including the Company search field, are reachable by scrolling the page.
-
-The fingerprint strip and the header span the full content width.
+Pagination sits directly below the list, inside the same column, with the same width as the list. It is never inside a scroll area and never hidden by one.
 3. Widths and breakpoints
-Content container: maximum 1344px, 48px side padding at 1280px and above.
-Column gap: 24px.
-1280–1439px: sidebar 260px, details 320px, list takes the rest.
-1024–1279px: no sidebar column. Filters open from a button in a sheet. Two columns: list flexible with a minimum of 420px, details 340px, sticky with the same 24px top and calc(100vh - 48px) maximum height.
-Below 1024px: one column. The filter sheet is used. Details render inline directly under the selected row and are not sticky.
+1280px and above: content maximum 1344px. List column flexible, minimum 560px. Details column 380px. Gap 24px.
+1024px to 1279px: list column flexible, minimum 420px. Details column 340px. Gap 24px. The filter band stays full width and wraps into more rows as needed.
+Below 1024px: the filter band collapses behind a Filters button. Pressing it opens the same band full width above the list. Details render inline under the selected row and are not sticky.
 4. Scrollbars
 Thin: 6px wide, rounded thumb, transparent track.
 The thin scrollbar applies to the details card only, and only when that card overflows.
@@ -93,11 +98,14 @@ Motion: one 180ms fade when the page changes. No continuous animation. All motio
 The ticket fails if any of these fail:
 
 Fingerprint width equals header width.
-At 1440×900, scroll the page to the bottom. The sidebar's last field (Company search) is fully visible and not clipped.
-At 1440×900, scroll the page to the middle of the list. The details card top stays at 24px from the viewport top.
+The filter band spans the full content width.
+The gap between the filter band bottom and the content row top is 24px, within 2px.
+The list column and details column start at the same top edge, within 2px.
+The filter band is not sticky. Scrolling the page moves it away.
+While scrolling the list, the details card top stays at 24px from the viewport top.
 Click a job whose description is longer than the visible card height. Read the full excerpt, using Read more if present. All text must be reachable.
 Scroll the page to the bottom. The pagination appears directly under the last card, and the page does not clip it.
-Scroll the page on the 1024px layout. The sidebar sheet, list, and sticky details behave the same way.
+At 1024×768, the filter band is full width, the list and details start at the same top edge, and the details card sticks at 24px while scrolling.
 No arrow buttons on any scrollbar.
 No "Not published" or "Not specified" text on the page.
 No duplicate labels in any row or panel.
@@ -109,7 +117,7 @@ Placeholder text of any kind.
 Category headings in the details panel.
 Dark filled badges in lists.
 Full-length descriptions in row cards. The details panel may reveal the full text through Read more.
-Scroll regions inside the sidebar or the job list on desktop.
+Scroll regions inside the filter band or the job list on desktop.
 Pagination inside a scroll area.
 Generated or AI-written summaries.
 10. Reporting

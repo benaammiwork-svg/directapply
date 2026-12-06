@@ -432,25 +432,13 @@
 
 @media (min-width: 1024px) {
   .jobs-board {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(420px, 1fr) 340px;
   }
 }
 
 @media (min-width: 1280px) {
-  .jobs-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1440px) {
-  .jobs-layout {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1280px) and (max-width: 1439px) {
   .jobs-board {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(560px, 1fr) 380px;
   }
 }
 
@@ -500,68 +488,34 @@
   display: none;
 }
 
-/* Jobs filters: a normal in-flow form without JavaScript, a sheet with it. */
+/* Desktop shows the full-width band. Below 1024px it opens in flow. */
 [data-filters-trigger],
 [data-filters-close],
-[data-filters-backdrop],
 [data-filters-submit] {
   display: none;
 }
 
-@media (max-width: 1279px) {
-  [data-filters-trigger] {
-    display: inline-flex;
-  }
+[data-job-filters] {
+  display: none;
+}
 
+@media (min-width: 1024px) {
   [data-job-filters] {
-    display: none;
-  }
-
-  [data-job-filters][data-mobile-open="true"] {
-    position: fixed;
-    inset: 0 0 0 auto;
-    z-index: 60;
     display: block;
-    width: min(400px, calc(100vw - 24px));
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-left: 1px solid var(--line);
-    border-radius: 20px 0 0 20px;
-    background: #f7f8f6;
-    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
-    box-shadow: -24px 0 60px -32px rgba(10, 18, 34, 0.45);
-  }
-
-  [data-job-filters][data-mobile-open="true"] [data-filters-close] {
-    display: inline-flex;
-  }
-
-  [data-filters-backdrop][data-open="true"] {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: block;
-    cursor: pointer;
-    border: 0;
-    padding: 0;
-    background: rgba(10, 18, 34, 0.34);
-    backdrop-filter: blur(2px);
   }
 }
 
 @media (max-width: 1023px) {
+  [data-filters-trigger] {
+    display: inline-flex;
+  }
+
   [data-job-filters][data-mobile-open="true"] {
-    inset: auto 0 0 0;
-    width: 100%;
-    height: auto;
-    max-height: 88dvh;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-    border-radius: 20px 20px 0 0;
-    box-shadow: 0 -24px 60px -32px rgba(10, 18, 34, 0.45);
+    display: block;
+  }
+
+  [data-job-filters][data-mobile-open="true"] [data-filters-close] {
+    display: inline-flex;
   }
 }
 
