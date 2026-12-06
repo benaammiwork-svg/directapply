@@ -1,14 +1,25 @@
 import type { RemoteScope } from "@directapply/db/jobs";
+import { normalizeTechnology } from "@directapply/db/technologies";
 
-import { COUNTRY_BY_CODE, isCountryCode } from "../countries";
+import {
+  getCountryCodeByName,
+  isCountryCode,
+  isKnownCountryCode,
+} from "../countries";
 
+import {
+  EXPERIENCE_BANDS,
+  isExperienceBand,
+  type ExperienceBand,
+} from "./experience";
 import { createEmptyJobFilters, type JobFilters } from "./filter";
 import {
+  EMPLOYMENT_FILTER_OPTIONS,
   REMOTE_SCOPE_OPTIONS,
+  SENIORITY_FILTER_OPTIONS,
   isEmploymentFilterValue,
   isRemoteScope,
   isSeniorityFilterValue,
-  isTechnologySlug,
   type EmploymentFilterValue,
   type SeniorityFilterValue,
 } from "./taxonomy";
@@ -17,17 +28,21 @@ export const MAX_SEARCH_LENGTH = 100;
 
 export type JobSearchParams = {
   q?: string | string[];
+  role?: string | string[];
   scope?: string | string[];
   company?: string | string[];
   country?: string | string[];
   tech?: string | string[];
   emp?: string | string[];
   level?: string | string[];
+  exp?: string | string[];
   job?: string | string[];
 };
 
+export type CompanyAllowlistEntry = { slug: string; name: string };
+
 export type JobFilterAllowlist = {
-  companyIds?: readonly string[];
+  companies?: readonly CompanyAllowlistEntry[];
   countries?: readonly string[];
   technologies?: readonly string[];
 };
@@ -53,8 +68,21 @@ function multiParam(value: string | string[] | undefined): string[] {
   return Array.isArray(value) ? value : [];
 }
 
+function splitList(values: readonly string[]): string[] {
+  return values.flatMap((value) => value.split(",")).map((value) => value.trim());
+}
+
 function unique<T extends string>(values: readonly T[]): T[] {
   return [...new Set(values)];
+}
+
+function foldName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function isAllowed(
@@ -87,17 +115,23 @@ export function parseScopes(
   );
 }
 
-export function parseCompanyIds(
+/** Accepts stored slugs and display names so unchecked forms still work. */
+export function parseCompanySlugs(
   value: string | string[] | undefined,
-  allowedCompanyIds?: readonly string[],
+  companies: readonly CompanyAllowlistEntry[] = [],
 ): string[] {
-  const allowed = allowedCompanyIds?.map((id) => id.toLowerCase());
+  const bySlug = new Map(
+    companies.map((company) => [company.slug.toLowerCase(), company.slug]),
+  );
+  const byName = new Map(
+    companies.map((company) => [foldName(company.name), company.slug]),
+  );
 
   return unique(
-    multiParam(value)
-      .map((item) => parseUuid(item))
-      .filter((item): item is string => item !== null)
-      .filter((item) => isAllowed(item, allowed)),
+    splitList(multiParam(value))
+      .map((item) => item.toLowerCase())
+      .map((item) => bySlug.get(item) ?? byName.get(foldName(item)))
+      .filter((item): item is string => item !== undefined),
   );
 }
 
@@ -108,10 +142,13 @@ export function parseCountries(
   const allowed = allowedCountries?.map((code) => code.toUpperCase());
 
   return unique(
-    multiParam(value)
-      .map((item) => item.trim().toUpperCase())
-      .filter(isCountryCode)
-      .filter((item) => COUNTRY_BY_CODE.has(item))
+    splitList(multiParam(value))
+      .map((item) => {
+        const upper = item.toUpperCase();
+        if (isCountryCode(upper)) return upper;
+        return getCountryCodeByName(item) ?? upper;
+      })
+      .filter(isKnownCountryCode)
       .filter((item) => isAllowed(item, allowed)),
   );
 }
@@ -125,25 +162,41 @@ export function parseTechnologies(
   );
 
   return unique(
-    multiParam(value)
-      .map((item) => item.trim().toLowerCase())
-      .filter(isTechnologySlug)
+    splitList(multiParam(value))
+      .map((item) => normalizeTechnology(item))
+      .filter((item): item is string => item !== null)
       .filter((item) => isAllowed(item, allowed)),
   );
 }
 
-export function parseEmploymentType(
+export function parseEmploymentTypes(
   value: string | string[] | undefined,
-): EmploymentFilterValue | null {
-  const item = singleParam(value)?.trim().toLowerCase();
-  return item && isEmploymentFilterValue(item) ? item : null;
+): EmploymentFilterValue[] {
+  return unique(
+    multiParam(value)
+      .map((item) => item.trim().toLowerCase())
+      .filter(isEmploymentFilterValue),
+  );
 }
 
-export function parseSeniority(
+export function parseSeniorities(
   value: string | string[] | undefined,
-): SeniorityFilterValue | null {
-  const item = singleParam(value)?.trim().toLowerCase();
-  return item && isSeniorityFilterValue(item) ? item : null;
+): SeniorityFilterValue[] {
+  return unique(
+    multiParam(value)
+      .map((item) => item.trim().toLowerCase())
+      .filter(isSeniorityFilterValue),
+  );
+}
+
+export function parseExperienceBands(
+  value: string | string[] | undefined,
+): ExperienceBand[] {
+  return unique(
+    multiParam(value)
+      .map((item) => item.trim().toLowerCase())
+      .filter(isExperienceBand),
+  );
 }
 
 export function parseJobFilters(
@@ -151,19 +204,19 @@ export function parseJobFilters(
   allowlist: JobFilterAllowlist = {},
 ): JobFilters {
   const empty = createEmptyJobFilters();
+  const role = parseSearchQuery(singleParam(params.role));
 
   return {
     ...empty,
     q: parseSearchQuery(singleParam(params.q)),
+    role: role || null,
     scopes: parseScopes(params.scope),
-    companyIds: parseCompanyIds(params.company, allowlist.companyIds),
+    companySlugs: parseCompanySlugs(params.company, allowlist.companies),
     countries: parseCountries(params.country, allowlist.countries),
-    technologies: parseTechnologies(
-      params.tech,
-      allowlist.technologies,
-    ),
-    employmentType: parseEmploymentType(params.emp),
-    seniority: parseSeniority(params.level),
+    technologies: parseTechnologies(params.tech, allowlist.technologies),
+    employmentTypes: parseEmploymentTypes(params.emp),
+    seniorities: parseSeniorities(params.level),
+    experiences: parseExperienceBands(params.exp),
     jobId: parseUuid(singleParam(params.job)),
   };
 }
@@ -174,8 +227,10 @@ export function buildJobsHref(
 ): string {
   const params = new URLSearchParams();
   const query = filters.q.trim().slice(0, MAX_SEARCH_LENGTH);
+  const role = filters.role?.trim().slice(0, MAX_SEARCH_LENGTH) ?? "";
 
   if (query) params.set("q", query);
+  if (role) params.set("role", role);
 
   for (const option of REMOTE_SCOPE_OPTIONS) {
     if (filters.scopes.includes(option.value)) {
@@ -183,8 +238,8 @@ export function buildJobsHref(
     }
   }
 
-  for (const companyId of unique(filters.companyIds).sort()) {
-    params.append("company", companyId);
+  for (const companySlug of unique(filters.companySlugs).sort()) {
+    params.append("company", companySlug);
   }
 
   for (const country of unique(filters.countries).sort()) {
@@ -195,8 +250,24 @@ export function buildJobsHref(
     params.append("tech", technology);
   }
 
-  if (filters.employmentType) params.set("emp", filters.employmentType);
-  if (filters.seniority) params.set("level", filters.seniority);
+  for (const option of EMPLOYMENT_FILTER_OPTIONS) {
+    if (filters.employmentTypes.includes(option.value)) {
+      params.append("emp", option.value);
+    }
+  }
+
+  for (const option of SENIORITY_FILTER_OPTIONS) {
+    if (filters.seniorities.includes(option.value)) {
+      params.append("level", option.value);
+    }
+  }
+
+  for (const band of EXPERIENCE_BANDS) {
+    if (filters.experiences.includes(band.value)) {
+      params.append("exp", band.value);
+    }
+  }
+
   if (jobId) params.set("job", jobId);
 
   const queryString = params.toString();

@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./server": "./src/client.server.ts",
     "./browser": "./src/client.browser.ts",
-    "./jobs": "./src/jobs.ts"
+    "./jobs": "./src/jobs.ts",
+    "./technologies": "./src/technologies.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

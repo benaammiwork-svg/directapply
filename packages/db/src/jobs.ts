@@ -30,7 +30,7 @@ const SUPABASE_KEY_NAMESPACE = "sb";
 export const MAX_OPEN_JOBS = 200;
 
 const JOB_COLUMNS =
-  "id,title,company_id,apply_url,location_raw,remote_scope,first_seen_at,employment_type,seniority,technologies,country_codes";
+  "id,title,company_id,apply_url,location_raw,remote_scope,first_seen_at,employment_type,seniority,technologies,country_codes,experience_min_years,experience_max_years";
 
 type PublishableServerClient = ReturnType<typeof createPublishableServerClient>;
 
@@ -112,4 +112,22 @@ export async function listOpenJobs(): Promise<JobListItem[]> {
   }
 
   return mapRows(client, (result.data ?? []) as JobListRow[]);
+}
+
+/**
+ * Number of verified companies, read through the publishable key so the
+ * company typeahead can decide whether its local index covers the full set.
+ */
+export async function countVerifiedCompanies(): Promise<number> {
+  const client = createPublishableServerClient();
+  const result = await client
+    .from("companies")
+    .select("id", { count: "exact", head: true })
+    .eq("verified", true);
+
+  if (result.error) {
+    throw new Error("Could not count verified companies.");
+  }
+
+  return result.count ?? 0;
 }

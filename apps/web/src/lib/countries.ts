@@ -275,6 +275,11 @@ export function isCountryCode(value: string): boolean {
   return /^[A-Z]{2}$/.test(value);
 }
 
+/** True only for codes in the bundled ISO 3166-1 alpha-2 list. */
+export function isKnownCountryCode(value: string): boolean {
+  return COUNTRY_BY_CODE.has(value);
+}
+
 export function getCountryName(code: string): string {
   const normalized = code.trim().toUpperCase();
   return COUNTRY_BY_CODE.get(normalized)?.name ?? normalized;
@@ -324,6 +329,14 @@ function normalizeForSearch(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+const COUNTRY_BY_NORMALIZED_NAME: ReadonlyMap<string, string> = new Map(
+  COUNTRIES.map((country) => [normalizeForSearch(country.name), country.code]),
+);
+
+export function getCountryCodeByName(value: string): string | null {
+  return COUNTRY_BY_NORMALIZED_NAME.get(normalizeForSearch(value)) ?? null;
 }
 
 function matchRank(country: Country, query: string): number {

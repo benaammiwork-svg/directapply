@@ -59,8 +59,10 @@ const jobs = [
     locationRaw: "Remote (Worldwide)",
     employmentType: "full_time",
     seniority: "mid",
-    technologies: ["typescript", "react", "node"],
+    technologies: ["typescript", "react", "nodejs"],
     countryCodes: [],
+    experienceMinYears: 3,
+    experienceMaxYears: 5,
   },
   {
     companySlug: "fixture-northwind",
@@ -72,6 +74,8 @@ const jobs = [
     seniority: "internship",
     technologies: ["typescript", "react", "css"],
     countryCodes: ["FR"],
+    experienceMinYears: 0,
+    experienceMaxYears: 1,
   },
   {
     companySlug: "fixture-northwind",
@@ -83,6 +87,8 @@ const jobs = [
     seniority: "lead",
     technologies: ["kubernetes", "terraform", "aws"],
     countryCodes: ["GB"],
+    experienceMinYears: 8,
+    experienceMaxYears: 15,
   },
   {
     companySlug: "fixture-acme-cloud",
@@ -94,6 +100,8 @@ const jobs = [
     seniority: "senior",
     technologies: ["kubernetes", "terraform", "aws"],
     countryCodes: ["IE"],
+    experienceMinYears: 5,
+    experienceMaxYears: 10,
   },
   {
     companySlug: "fixture-acme-cloud",
@@ -103,8 +111,10 @@ const jobs = [
     locationRaw: null,
     employmentType: "full_time",
     seniority: "entry",
-    technologies: ["python", "spark", "sql"],
+    technologies: ["python", "apache-spark", "sql"],
     countryCodes: [],
+    experienceMinYears: 0,
+    experienceMaxYears: 2,
   },
   {
     companySlug: "fixture-hidden-corp",
@@ -114,8 +124,10 @@ const jobs = [
     locationRaw: "Remote",
     employmentType: "full_time",
     seniority: "junior",
-    technologies: ["java", "spring", "postgresql"],
+    technologies: ["java", "spring-boot", "postgresql"],
     countryCodes: ["US"],
+    experienceMinYears: 1,
+    experienceMaxYears: 3,
   },
 ];
 
@@ -127,6 +139,8 @@ const fixtureJobAttributes = new Map(
       seniority: job.seniority,
       technologies: job.technologies,
       country_codes: job.countryCodes,
+      experience_min_years: job.experienceMinYears,
+      experience_max_years: job.experienceMaxYears,
     },
   ]),
 );
@@ -214,6 +228,8 @@ async function seed() {
     seniority: job.seniority,
     technologies: job.technologies,
     country_codes: job.countryCodes,
+    experience_min_years: job.experienceMinYears,
+    experience_max_years: job.experienceMaxYears,
   }));
 
   unwrap(await admin.from("jobs").insert(jobRows).select("id"), "Job insert");

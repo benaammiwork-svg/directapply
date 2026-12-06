@@ -43,7 +43,6 @@ export function JobsExplorer({
   const [selectedId, setSelectedId] = useState(initialSelectedJobId);
   const [searchInput, setSearchInput] = useState(initialFilters.q);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showAllTechnologies, setShowAllTechnologies] = useState(false);
 
   const latestRef = useRef({ filters: initialFilters, selectedId: initialSelectedJobId });
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +50,10 @@ export function JobsExplorer({
 
   const filteredJobs = useMemo(() => filterJobs(jobs, filters), [jobs, filters]);
   const facets = useMemo(() => buildJobFacets(jobs, filters), [jobs, filters]);
+  const companyNames = useMemo(
+    () => new Map(jobs.map((job) => [job.companySlug, job.companyName])),
+    [jobs],
+  );
   const activeCount = countActiveFilters(filters);
   const matchPercent = jobs.length > 0 ? (filteredJobs.length / jobs.length) * 100 : 0;
 
@@ -88,7 +91,7 @@ export function JobsExplorer({
 
       const focusable = Array.from(
         panel.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
       ).filter((element) => element.offsetParent !== null);
 
@@ -151,13 +154,24 @@ export function JobsExplorer({
     const nextValue = value.slice(0, MAX_SEARCH_LENGTH);
     setSearchInput(nextValue);
 
-    // No debounce: each keystroke is the next filter state, and the URL is
-    // replaced immediately so a reload or share reflects what is on screen.
     const current = latestRef.current;
     const query = nextValue.trim();
-    if (query !== current.filters.q) {
-      commit({ ...current.filters, q: query });
+    // Empty input never clears an exact role chip; typing text does, because
+    // free text and an exact title are alternate search modes.
+    if (query === current.filters.q && (!query || current.filters.role === null)) {
+      return;
     }
+    commit({
+      ...current.filters,
+      q: query,
+      role: query ? null : current.filters.role,
+    });
+  }
+
+  function handleSetRole(role: string | null) {
+    setSearchInput("");
+    const current = latestRef.current;
+    commit({ ...current.filters, q: "", role });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -180,11 +194,11 @@ export function JobsExplorer({
     commit({ ...current.filters, scopes: toggleValue(current.filters.scopes, scope) });
   }
 
-  function handleToggleCompany(companyId: string) {
+  function handleToggleCompany(companySlug: string) {
     const current = latestRef.current;
     commit({
       ...current.filters,
-      companyIds: toggleValue(current.filters.companyIds, companyId),
+      companySlugs: toggleValue(current.filters.companySlugs, companySlug),
     });
   }
 
@@ -204,14 +218,28 @@ export function JobsExplorer({
     });
   }
 
-  function handleEmploymentType(value: EmploymentFilterValue | null) {
+  function handleToggleEmployment(value: EmploymentFilterValue) {
     const current = latestRef.current;
-    commit({ ...current.filters, employmentType: value });
+    commit({
+      ...current.filters,
+      employmentTypes: toggleValue(current.filters.employmentTypes, value),
+    });
   }
 
-  function handleSeniority(value: SeniorityFilterValue | null) {
+  function handleToggleSeniority(value: SeniorityFilterValue) {
     const current = latestRef.current;
-    commit({ ...current.filters, seniority: value });
+    commit({
+      ...current.filters,
+      seniorities: toggleValue(current.filters.seniorities, value),
+    });
+  }
+
+  function handleToggleExperience(value: JobFilters["experiences"][number]) {
+    const current = latestRef.current;
+    commit({
+      ...current.filters,
+      experiences: toggleValue(current.filters.experiences, value),
+    });
   }
 
   function handleResetSection(section: FilterSection) {
@@ -222,6 +250,7 @@ export function JobsExplorer({
       case "search":
         setSearchInput("");
         next.q = "";
+        next.role = null;
         break;
       case "country":
         next.countries = [];
@@ -230,16 +259,19 @@ export function JobsExplorer({
         next.technologies = [];
         break;
       case "employment":
-        next.employmentType = null;
+        next.employmentTypes = [];
         break;
       case "seniority":
-        next.seniority = null;
+        next.seniorities = [];
+        break;
+      case "experience":
+        next.experiences = [];
         break;
       case "scope":
         next.scopes = [];
         break;
       case "company":
-        next.companyIds = [];
+        next.companySlugs = [];
         break;
     }
 
@@ -266,31 +298,33 @@ export function JobsExplorer({
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
         <aside
           id="job-filters"
           aria-label="Job filters"
+          role={mobileOpen ? "dialog" : undefined}
+          aria-modal={mobileOpen ? true : undefined}
           data-job-filters
           data-mobile-open={mobileOpen ? "true" : "false"}
-          className="min-w-0 lg:sticky lg:top-6 lg:self-start"
+          className="min-w-0 lg:sticky lg:top-4 lg:self-start"
         >
           <FilterPanel
             filters={filters}
             facets={facets}
             searchInput={searchInput}
-            showAllTechnologies={showAllTechnologies}
             activeCount={activeCount}
             onSearchInput={handleSearchInput}
             onSubmit={handleSubmit}
+            onSetRole={handleSetRole}
             onToggleScope={handleToggleScope}
             onToggleCompany={handleToggleCompany}
             onToggleCountry={handleToggleCountry}
             onToggleTechnology={handleToggleTechnology}
-            onEmploymentType={handleEmploymentType}
-            onSeniority={handleSeniority}
+            onToggleEmploymentType={handleToggleEmployment}
+            onToggleSeniority={handleToggleSeniority}
+            onToggleExperience={handleToggleExperience}
             onResetSection={handleResetSection}
             onClearAll={handleClearAll}
-            onToggleShowAllTechnologies={() => setShowAllTechnologies((value) => !value)}
             onCloseMobileFilters={closeMobileFilters}
             closeButtonRef={closeButtonRef}
           />
@@ -319,7 +353,7 @@ export function JobsExplorer({
               <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />
               Filters
               {activeCount > 0 ? (
-                <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-strong px-1 text-[9.5px] font-bold text-white tabular-nums">
+                <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-ink px-1 text-[9.5px] font-bold text-white tabular-nums">
                   {activeCount}
                 </span>
               ) : null}
@@ -341,7 +375,7 @@ export function JobsExplorer({
                 aria-atomic="true"
                 className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink sm:justify-end sm:text-right"
               >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-mint-strong" />
                 {filteredJobs.length} of {jobs.length} {jobs.length === 1 ? "role" : "roles"}
               </p>
             </div>
@@ -359,7 +393,7 @@ export function JobsExplorer({
                 className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface"
               >
                 <span
-                  className="block h-full rounded-full bg-brand/45 transition-[width] duration-300 motion-reduce:transition-none"
+                  className="block h-full rounded-full bg-gradient-to-r from-brand via-mint-strong to-violet transition-[width] duration-300 motion-reduce:transition-none"
                   style={{ width: `${matchPercent}%` }}
                 />
               </span>
@@ -372,13 +406,16 @@ export function JobsExplorer({
           <FilterPills
             filters={filters}
             facets={facets}
+            companyNames={companyNames}
             onRemoveSearch={() => handleResetSection("search")}
+            onRemoveRole={() => handleSetRole(null)}
             onRemoveScope={handleToggleScope}
             onRemoveCompany={handleToggleCompany}
             onRemoveCountry={handleToggleCountry}
             onRemoveTechnology={handleToggleTechnology}
-            onRemoveEmployment={() => handleEmploymentType(null)}
-            onRemoveSeniority={() => handleSeniority(null)}
+            onRemoveEmployment={handleToggleEmployment}
+            onRemoveSeniority={handleToggleSeniority}
+            onRemoveExperience={handleToggleExperience}
             onClearAll={handleClearAll}
           />
 

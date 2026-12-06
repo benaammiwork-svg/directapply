@@ -19,7 +19,7 @@ export function JobsBoard({ jobs, selectedJobId, onSelect }: JobsBoardProps) {
   if (!selectedJob) return null;
 
   return (
-    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-8">
       <div className="min-w-0">
         <div className="relative pl-5">
           <span
@@ -38,7 +38,7 @@ export function JobsBoard({ jobs, selectedJobId, onSelect }: JobsBoardProps) {
                     className={cn(
                       "absolute top-7 -left-[18px] z-10 size-2.5 rounded-full border-2 border-white transition-[background-color,box-shadow]",
                       isSelected
-                        ? "bg-brand shadow-[0_0_0_4px_rgba(37,99,235,0.10)]"
+                        ? "bg-mint-strong shadow-[0_0_0_4px_rgba(15,118,110,0.10)]"
                         : "bg-line",
                     )}
                   />

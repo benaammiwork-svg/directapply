@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 
 import type { JobFacets, JobFilters } from "@/lib/jobs/filter";
+import { getExperienceBandLabel } from "@/lib/jobs/experience";
 import {
   REMOTE_SCOPE_OPTIONS,
   getCountryInfo,
@@ -14,13 +15,16 @@ import {
 type FilterPillsProps = {
   filters: JobFilters;
   facets: JobFacets;
+  companyNames: ReadonlyMap<string, string>;
   onRemoveSearch: () => void;
+  onRemoveRole: () => void;
   onRemoveScope: (scope: JobFilters["scopes"][number]) => void;
-  onRemoveCompany: (companyId: string) => void;
+  onRemoveCompany: (companySlug: string) => void;
   onRemoveCountry: (code: string) => void;
   onRemoveTechnology: (slug: string) => void;
-  onRemoveEmployment: () => void;
-  onRemoveSeniority: () => void;
+  onRemoveEmployment: (value: JobFilters["employmentTypes"][number]) => void;
+  onRemoveSeniority: (value: JobFilters["seniorities"][number]) => void;
+  onRemoveExperience: (value: JobFilters["experiences"][number]) => void;
   onClearAll: () => void;
 };
 
@@ -29,13 +33,16 @@ type Pill = { key: string; label: string; onRemove: () => void };
 export function FilterPills({
   filters,
   facets,
+  companyNames,
   onRemoveSearch,
+  onRemoveRole,
   onRemoveScope,
   onRemoveCompany,
   onRemoveCountry,
   onRemoveTechnology,
   onRemoveEmployment,
   onRemoveSeniority,
+  onRemoveExperience,
   onClearAll,
 }: FilterPillsProps) {
   const pills: Pill[] = [];
@@ -48,6 +55,14 @@ export function FilterPills({
     });
   }
 
+  if (filters.role) {
+    pills.push({
+      key: "role",
+      label: `Role: ${filters.role}`,
+      onRemove: onRemoveRole,
+    });
+  }
+
   for (const scope of filters.scopes) {
     const option = REMOTE_SCOPE_OPTIONS.find((item) => item.value === scope);
     pills.push({
@@ -57,12 +72,12 @@ export function FilterPills({
     });
   }
 
-  for (const companyId of filters.companyIds) {
-    const company = facets.companies.find((item) => item.id === companyId);
+  for (const companySlug of filters.companySlugs) {
+    const company = facets.companies.find((item) => item.slug === companySlug);
     pills.push({
-      key: `company-${companyId}`,
-      label: `Company: ${company?.name ?? companyId}`,
-      onRemove: () => onRemoveCompany(companyId),
+      key: `company-${companySlug}`,
+      label: `Company: ${companyNames.get(companySlug) ?? company?.name ?? companySlug}`,
+      onRemove: () => onRemoveCompany(companySlug),
     });
   }
 
@@ -83,19 +98,27 @@ export function FilterPills({
     });
   }
 
-  if (filters.employmentType) {
+  for (const value of filters.employmentTypes) {
     pills.push({
-      key: "employment",
-      label: `Employment: ${getEmploymentTypeLabel(filters.employmentType) ?? filters.employmentType}`,
-      onRemove: onRemoveEmployment,
+      key: `employment-${value}`,
+      label: `Employment: ${getEmploymentTypeLabel(value) ?? value}`,
+      onRemove: () => onRemoveEmployment(value),
     });
   }
 
-  if (filters.seniority) {
+  for (const value of filters.seniorities) {
     pills.push({
-      key: "seniority",
-      label: `Seniority: ${getSeniorityLabel(filters.seniority) ?? filters.seniority}`,
-      onRemove: onRemoveSeniority,
+      key: `seniority-${value}`,
+      label: `Seniority: ${getSeniorityLabel(value) ?? value}`,
+      onRemove: () => onRemoveSeniority(value),
+    });
+  }
+
+  for (const value of filters.experiences) {
+    pills.push({
+      key: `experience-${value}`,
+      label: `Experience: ${getExperienceBandLabel(value)}`,
+      onRemove: () => onRemoveExperience(value),
     });
   }
 

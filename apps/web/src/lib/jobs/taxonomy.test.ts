@@ -16,7 +16,6 @@ import {
   isEmploymentFilterValue,
   isRemoteScope,
   isSeniorityFilterValue,
-  isTechnologySlug,
 } from "./taxonomy";
 
 describe("country display", () => {
@@ -101,8 +100,8 @@ describe("attribute labels", () => {
 
   it("displays known technology labels and falls back to the slug", () => {
     expect(getTechnologyLabel("typescript")).toBe("TypeScript");
-    expect(getTechnologyLabel("node")).toBe("Node.js");
-    expect(getTechnologyLabel("elixir")).toBe("elixir");
+    expect(getTechnologyLabel("nodejs")).toBe("Node.js");
+    expect(getTechnologyLabel("not-in-vocabulary")).toBe("not-in-vocabulary");
   });
 
   it("assigns a stable technology dot from the neutral palette", () => {
@@ -119,16 +118,6 @@ describe("attribute labels", () => {
 });
 
 describe("input validation", () => {
-  it("accepts only the documented technology slug shape", () => {
-    expect(isTechnologySlug("typescript")).toBe(true);
-    expect(isTechnologySlug("c++")).toBe(true);
-    expect(isTechnologySlug("a")).toBe(true);
-    expect(isTechnologySlug("a".repeat(40))).toBe(true);
-    expect(isTechnologySlug("a".repeat(41))).toBe(false);
-    expect(isTechnologySlug("Typescript")).toBe(false);
-    expect(isTechnologySlug("bad slug")).toBe(false);
-    expect(isTechnologySlug("-leading")).toBe(false);
-  });
 
   it("accepts only two-letter uppercase country codes", () => {
     expect(isCountryCode("FR")).toBe(true);

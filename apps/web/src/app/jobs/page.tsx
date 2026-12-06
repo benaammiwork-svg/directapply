@@ -6,6 +6,7 @@ import { listOpenJobs, type JobListItem } from "@directapply/db/jobs";
 
 import { JobsExplorer } from "@/components/jobs/jobs-explorer";
 import { LogoMark, Wordmark } from "@/components/logo";
+import { buildCompanyIndex } from "@/lib/jobs/company-index";
 import { filterJobs, resolveSelectedJobId } from "@/lib/jobs/filter";
 import { parseJobFilters, type JobSearchParams } from "@/lib/jobs/query";
 
@@ -30,9 +31,9 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
     loadFailed = true;
   }
 
+  const companyIndex = buildCompanyIndex(jobs);
   const parsedFilters = parseJobFilters(rawSearchParams, {
-    companyIds: jobs.map((job) => job.companyId),
-    technologies: [...new Set(jobs.flatMap((job) => job.technologies))],
+    companies: companyIndex.map(({ slug, name }) => ({ slug, name })),
   });
   const visibleJobs = filterJobs(jobs, parsedFilters);
   const selectedJobId = resolveSelectedJobId(
@@ -47,13 +48,13 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important}@media (max-width:1023px){[data-job-filters]{display:block !important;position:static !important;width:auto !important;max-width:none !important;overflow:visible !important;border:0 !important;background:transparent !important;box-shadow:none !important}[data-filters-trigger],[data-filters-backdrop],[data-filters-close]{display:none !important}}",
+              "[data-js-only]{display:none !important}[data-filters-submit]{display:flex !important;margin-top:4px !important;height:24px !important}@media (max-width:1023px){[data-job-filters]{display:block !important;position:static !important;width:auto !important;max-width:none !important;overflow:visible !important;border:0 !important;background:transparent !important;box-shadow:none !important}[data-filters-trigger],[data-filters-backdrop],[data-filters-close]{display:none !important}}",
           }}
         />
       </noscript>
 
       <header className="border-b border-line/80 bg-white">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-lg px-1 py-1 transition-opacity hover:opacity-80 focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
@@ -78,35 +79,44 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       <main id="main" className="jobs-page-main relative flex-1">
         <div aria-hidden="true" className="jobs-page-pattern" />
 
-        <div className="relative mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-          <div className="max-w-3xl">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
-              Jobs
-            </p>
-            <h1 className="mt-3 text-balance text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[3rem]">
-              Open <span className="text-gradient-brand">jobs</span>
-            </h1>
-            <p className="mt-4 max-w-2xl text-pretty text-[14.5px] leading-7 text-ink-soft">
-              Roles from verified companies, each linking straight to the
-              employer&apos;s own application page.
-            </p>
+        <div className="relative mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="relative max-w-2xl">
+              <span
+                aria-hidden="true"
+                className="absolute -top-6 -left-4 -z-10 size-20 rounded-full border border-line/70 sm:size-28"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -left-1 -z-10 size-10 rounded-full border border-mint-strong/20 sm:size-14"
+              />
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
+                Jobs
+              </p>
+              <h1 className="mt-2 text-balance text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[2.5rem]">
+                Open <span className="text-gradient-brand">jobs</span>
+              </h1>
+              <p className="mt-2.5 max-w-xl text-pretty text-[13.5px] leading-6 text-ink-soft">
+                Roles from verified companies, each linking straight to the
+                employer&apos;s own application page.
+              </p>
+            </div>
+
+            <div
+              role="note"
+              className="flex max-w-md items-start gap-2.5 rounded-xl border border-line bg-white/80 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(10,18,34,0.03)] backdrop-blur-sm"
+            >
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-violet-soft text-violet-strong">
+                <Info className="size-3" aria-hidden="true" />
+              </span>
+              <p className="text-[11px] leading-4.5 text-ink-soft">
+                <span className="font-semibold text-ink">Sample data.</span>{" "}
+                Every company and job here is fictional fixture data.
+              </p>
+            </div>
           </div>
 
-          <div
-            role="note"
-            className="mt-7 flex items-start gap-3 rounded-xl border border-amber/30 bg-amber-soft/80 px-4 py-3.5 shadow-[0_1px_2px_rgba(180,83,9,0.04)] backdrop-blur-sm"
-          >
-            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-amber/15 text-amber-strong">
-              <Info className="size-3.5" aria-hidden="true" />
-            </span>
-            <p className="text-[12.5px] leading-5.5 text-amber-strong">
-              <span className="font-semibold text-ink">Sample data.</span>{" "}
-              Every company and job on this page is fictional fixture data. These
-              listings prove the database-backed read path, not real openings.
-            </p>
-          </div>
-
-          <section className="mt-9 sm:mt-11" aria-label="Open roles">
+          <section className="mt-5 sm:mt-6" aria-label="Open roles">
             {loadFailed ? (
               <StateCard
                 tone="error"

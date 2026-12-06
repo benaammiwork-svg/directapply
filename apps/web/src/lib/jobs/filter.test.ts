@@ -27,6 +27,9 @@ function job(
     seniority: "mid",
     technologies: ["typescript"],
     countryCodes: [],
+    firstSeenAt: "2026-01-04T12:00:00.000Z",
+    experienceMinYears: 3,
+    experienceMaxYears: 5,
     ...overrides,
   };
 }
@@ -46,6 +49,8 @@ const JOBS: JobListItem[] = [
     seniority: "internship",
     technologies: ["react", "css"],
     countryCodes: ["FR"],
+    experienceMinYears: 0,
+    experienceMaxYears: 1,
   }),
   job({
     id: "c",
@@ -55,10 +60,11 @@ const JOBS: JobListItem[] = [
     companySlug: "fixture-acme-cloud",
     remoteScope: "country",
     remoteScopeLabel: "Country-specific",
-    employmentType: "unknown",
     seniority: "senior",
     technologies: ["kubernetes", "aws"],
     countryCodes: ["IE"],
+    experienceMinYears: 5,
+    experienceMaxYears: 10,
   }),
   job({
     id: "d",
@@ -69,6 +75,8 @@ const JOBS: JobListItem[] = [
     employmentType: null,
     seniority: null,
     technologies: ["python", "sql"],
+    experienceMinYears: null,
+    experienceMaxYears: null,
   }),
   job({
     id: "e",
@@ -78,6 +86,8 @@ const JOBS: JobListItem[] = [
     seniority: "lead",
     technologies: ["kubernetes", "terraform"],
     countryCodes: ["GB"],
+    experienceMinYears: 8,
+    experienceMaxYears: 15,
   }),
 ];
 
@@ -100,195 +110,160 @@ describe("filterJobs", () => {
     expect(ids(filterJobs(JOBS, filters({ q: "acme" })))).toEqual(["c", "d"]);
   });
 
-  it("filters by remote scope alone", () => {
-    expect(ids(filterJobs(JOBS, filters({ scopes: ["worldwide"] })))).toEqual([
+  it("matches a role by word start", () => {
+    expect(
+      ids(filterJobs(JOBS, filters({ role: "Software Engineer" }))),
+    ).toEqual(["a"]);
+    expect(ids(filterJobs(JOBS, filters({ role: "Engineer" })))).toEqual([
       "a",
+      "c",
       "d",
+      "e",
     ]);
+    expect(ids(filterJobs(JOBS, filters({ role: "Front" })))).toEqual(["b"]);
+  });
+
+  it("ORs values inside a dimension and ANDs dimensions", () => {
     expect(
       ids(filterJobs(JOBS, filters({ scopes: ["country", "unknown"] }))),
     ).toEqual(["b", "c"]);
-  });
-
-  it("filters by company alone", () => {
     expect(
-      ids(filterJobs(JOBS, filters({ companyIds: ["company-2"] }))),
-    ).toEqual(["c", "d"]);
+      ids(
+        filterJobs(
+          JOBS,
+          filters({
+            scopes: ["country", "region"],
+            employmentTypes: ["full_time"],
+          }),
+        ),
+      ),
+    ).toEqual(["c", "e"]);
   });
 
-  it("filters by country eligibility alone", () => {
-    expect(ids(filterJobs(JOBS, filters({ countries: ["FR"] })))).toEqual([
+  it("filters by company slug, country, and technology", () => {
+    expect(
+      ids(filterJobs(JOBS, filters({ companySlugs: ["fixture-acme-cloud"] }))),
+    ).toEqual(["c", "d"]);
+    expect(ids(filterJobs(JOBS, filters({ countries: ["FR", "GB"] })))).toEqual([
+      "b",
+      "e",
+    ]);
+    expect(
+      ids(filterJobs(JOBS, filters({ technologies: ["react", "terraform"] }))),
+    ).toEqual(["a", "b", "e"]);
+  });
+
+  it("supports multiple employment types and seniorities", () => {
+    expect(
+      ids(
+        filterJobs(
+          JOBS,
+          filters({ employmentTypes: ["internship", "part_time"] }),
+        ),
+      ),
+    ).toEqual(["b"]);
+    expect(
+      ids(
+        filterJobs(JOBS, filters({ seniorities: ["internship", "lead"] })),
+      ),
+    ).toEqual(["b", "e"]);
+  });
+
+  it("filters by every experience band using the published minimum", () => {
+    expect(ids(filterJobs(JOBS, filters({ experiences: ["under-2"] })))).toEqual([
       "b",
     ]);
+    expect(ids(filterJobs(JOBS, filters({ experiences: ["2-5"] })))).toEqual([
+      "a",
+    ]);
+    expect(ids(filterJobs(JOBS, filters({ experiences: ["5-8"] })))).toEqual([
+      "c",
+    ]);
+    expect(ids(filterJobs(JOBS, filters({ experiences: ["8-plus"] })))).toEqual([
+      "e",
+    ]);
+    expect(
+      ids(filterJobs(JOBS, filters({ experiences: ["not-published"] }))),
+    ).toEqual(["d"]);
   });
 
-  it("filters by technology alone", () => {
-    expect(
-      ids(filterJobs(JOBS, filters({ technologies: ["react"] }))),
-    ).toEqual(["a", "b"]);
+  it("counts and clears active filters", () => {
+    const selected = filters({
+      q: "engineer",
+      role: "Data Engineer",
+      scopes: ["worldwide"],
+      companySlugs: ["fixture-northwind"],
+      countries: ["FR"],
+      technologies: ["react"],
+      employmentTypes: ["full_time", "internship"],
+      seniorities: ["mid"],
+      experiences: ["2-5"],
+    });
+    expect(countActiveFilters(selected)).toBe(10);
+    expect(hasActiveFilters(selected)).toBe(true);
+    expect(hasActiveFilters(createEmptyJobFilters())).toBe(false);
+  });
+});
+
+describe("resolveSelectedJobId", () => {
+  it("keeps the preferred selection when it is visible", () => {
+    expect(resolveSelectedJobId(["a", "b"], "b")).toBe("b");
   });
 
-  it("filters by employment and seniority alone", () => {
-    expect(
-      ids(filterJobs(JOBS, filters({ employmentType: "full_time" }))),
-    ).toEqual(["a", "e"]);
-    expect(
-      ids(filterJobs(JOBS, filters({ seniority: "senior" }))),
-    ).toEqual(["c"]);
-  });
-
-  it("combines filters", () => {
-    expect(
-      ids(
-        filterJobs(
-          JOBS,
-          filters({
-            q: "engineer",
-            companyIds: ["company-2"],
-            technologies: ["aws"],
-            countries: ["IE"],
-            employmentType: "full_time",
-          }),
-        ),
-      ),
-    ).toEqual([]);
-
-    expect(
-      ids(
-        filterJobs(
-          JOBS,
-          filters({
-            q: "devops",
-            companyIds: ["company-2"],
-            technologies: ["aws"],
-            countries: ["IE"],
-            seniority: "senior",
-          }),
-        ),
-      ),
-    ).toEqual(["c"]);
-  });
-
-  it("keeps unknown and unpublished rows when the type filter is inactive", () => {
-    expect(ids(filterJobs(JOBS, filters()))).toEqual(["a", "b", "c", "d", "e"]);
-  });
-
-  it("excludes unknown and unpublished rows when a type filter is active", () => {
-    expect(
-      ids(filterJobs(JOBS, filters({ employmentType: "internship" }))),
-    ).toEqual(["b"]);
-    expect(
-      ids(filterJobs(JOBS, filters({ seniority: "entry" }))),
-    ).toEqual([]);
-    expect(
-      ids(filterJobs(JOBS, filters({ seniority: "internship" }))),
-    ).toEqual(["b"]);
+  it("falls back to the first visible job and then null", () => {
+    expect(resolveSelectedJobId(["a", "b"], "missing")).toBe("a");
+    expect(resolveSelectedJobId([], "missing")).toBeNull();
   });
 });
 
 describe("buildJobFacets", () => {
-  it("excludes a filter's own dimension from its counts", () => {
-    const scoped = buildJobFacets(
-      JOBS,
-      filters({ scopes: ["worldwide"], technologies: ["react"] }),
-    );
-
-    expect(scoped.scopes).toEqual([
-      { value: "worldwide", count: 1 },
-      { value: "region", count: 0 },
-      { value: "country", count: 0 },
-      { value: "hybrid", count: 0 },
-      { value: "onsite", count: 0 },
-      { value: "unknown", count: 1 },
-    ]);
-  });
-
-  it("counts other dimensions against the active filters", () => {
-    const facets = buildJobFacets(
-      JOBS,
-      filters({ scopes: ["worldwide"], technologies: ["react"] }),
-    );
-
-    expect(facets.countries).toHaveLength(249);
-    expect(facets.countries.find((country) => country.value === "FR")).toEqual({
-      value: "FR",
-      count: 0,
-    });
-    expect(facets.countries.find((country) => country.value === "IE")).toEqual({
-      value: "IE",
-      count: 0,
-    });
-    expect(facets.countries.find((country) => country.value === "DE")).toEqual({
-      value: "DE",
-      count: 0,
-    });
-    expect(facets.companies).toEqual([
-      { id: "company-2", name: "Acme Cloud", count: 0 },
-      { id: "company-1", name: "Northwind Labs", count: 1 },
-    ]);
-  });
-
-  it("counts employment and seniority options only for known values", () => {
-    const facets = buildJobFacets(
-      JOBS,
-      filters({ employmentType: "internship", seniority: "senior" }),
-    );
-
-    expect(facets.employmentTypes).toEqual([
-      { value: "full_time", count: 0 },
-      { value: "part_time", count: 0 },
-      { value: "internship", count: 0 },
-    ]);
-    expect(facets.seniorities).toEqual([
-      { value: "internship", count: 1 },
-      { value: "entry", count: 0 },
-      { value: "junior", count: 0 },
-      { value: "mid", count: 0 },
-      { value: "senior", count: 0 },
-      { value: "lead", count: 0 },
-    ]);
-  });
-
-  it("keeps zero-count countries in the facet list", () => {
-    const facets = buildJobFacets(JOBS, filters({ q: "nothing-matches" }));
-
-    expect(facets.countries).toHaveLength(249);
-    expect(facets.countries.every((country) => country.count === 0)).toBe(true);
-  });
-
-  it("sorts technologies by count and then display name", () => {
+  it("counts every country, technology, and company", () => {
     const facets = buildJobFacets(JOBS, filters());
-
-    expect(facets.technologies.slice(0, 3)).toEqual([
-      { value: "kubernetes", count: 2 },
-      { value: "react", count: 2 },
-      { value: "aws", count: 1 },
+    expect(facets.countries.find((country) => country.code === "FR")?.count).toBe(1);
+    expect(facets.countries.find((country) => country.code === "US")?.count).toBe(0);
+    expect(facets.technologies.find((item) => item.slug === "react")?.count).toBe(2);
+    expect(facets.technologies.find((item) => item.slug === "java")?.count).toBe(0);
+    expect(facets.companies).toEqual([
+      { slug: "fixture-northwind", name: "Northwind Labs", count: 3 },
+      { slug: "fixture-acme-cloud", name: "Acme Cloud", count: 2 },
     ]);
+    expect(facets.roles).toContainEqual({ title: "Software Engineer", count: 1 });
   });
-});
 
-describe("active filter helpers", () => {
-  it("counts every selected value and ignores the selected job", () => {
-    expect(countActiveFilters(filters({ jobId: "not-a-filter" }))).toBe(0);
+  it("keeps a dimension unfiltered so its own choices stay visible", () => {
+    const seniorityFacets = buildJobFacets(
+      JOBS,
+      filters({ seniorities: ["senior"] }),
+    );
     expect(
-      countActiveFilters(
-        filters({
-          q: "engineer",
-          scopes: ["worldwide", "unknown"],
-          companyIds: ["company-1"],
-          countries: ["FR"],
-          technologies: ["react", "css"],
-          employmentType: "internship",
-          seniority: "internship",
-        }),
-      ),
-    ).toBe(9);
-    expect(hasActiveFilters(filters())).toBe(false);
+      seniorityFacets.seniorities.find((item) => item.value === "internship")
+        ?.count,
+    ).toBe(1);
+    expect(
+      seniorityFacets.seniorities.find((item) => item.value === "senior")?.count,
+    ).toBe(1);
+
+    const countryFacets = buildJobFacets(
+      JOBS,
+      filters({ countries: ["IE"] }),
+    );
+    expect(
+      countryFacets.countries.find((country) => country.code === "FR")?.count,
+    ).toBe(1);
+    expect(
+      countryFacets.countries.find((country) => country.code === "GB")?.count,
+    ).toBe(1);
   });
 
-  it("keeps the requested job when it is still in the result set", () => {
-    expect(resolveSelectedJobId(["a", "b"], "b")).toBe("b");
-    expect(resolveSelectedJobId(["a", "b"], "unknown")).toBe("a");
-    expect(resolveSelectedJobId([], "b")).toBeNull();
+  it("counts experience bands and scopes", () => {
+    const facets = buildJobFacets(JOBS, filters());
+    expect(facets.experiences).toEqual([
+      { value: "under-2", count: 1 },
+      { value: "2-5", count: 1 },
+      { value: "5-8", count: 1 },
+      { value: "8-plus", count: 1 },
+      { value: "not-published", count: 1 },
+    ]);
+    expect(facets.scopes.find((item) => item.value === "worldwide")?.count).toBe(2);
   });
 });

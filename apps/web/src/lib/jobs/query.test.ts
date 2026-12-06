@@ -4,19 +4,20 @@ import { createEmptyJobFilters } from "./filter";
 import {
   buildJobsHref,
   MAX_SEARCH_LENGTH,
-  parseCompanyIds,
+  parseCompanySlugs,
   parseCountries,
-  parseEmploymentType,
+  parseEmploymentTypes,
+  parseExperienceBands,
   parseJobFilters,
   parseScopes,
   parseSearchQuery,
-  parseSeniority,
+  parseSeniorities,
   parseTechnologies,
   parseUuid,
 } from "./query";
 
-const COMPANY_1 = "00000000-0000-4000-8000-000000000001";
-const COMPANY_2 = "00000000-0000-4000-8000-000000000002";
+const COMPANY_1 = { slug: "fixture-northwind", name: "Northwind Labs" };
+const COMPANY_2 = { slug: "fixture-acme-cloud", name: "Acme Cloud" };
 const JOB_1 = "00000000-0000-4000-8000-0000000000aa";
 
 describe("parseJobFilters", () => {
@@ -24,45 +25,49 @@ describe("parseJobFilters", () => {
     expect(parseJobFilters()).toEqual(createEmptyJobFilters());
   });
 
-  it("parses a complete filter set", () => {
+  it("parses a complete multi-select filter set", () => {
     expect(
       parseJobFilters(
         {
           q: "  Engineer  ",
+          role: "Data Engineer",
           scope: ["worldwide", "hybrid"],
-          company: [COMPANY_1],
-          country: ["fr", "ie"],
-          tech: ["TypeScript", "react"],
-          emp: "full_time",
-          level: "senior",
+          company: ["fixture-northwind", "Acme Cloud"],
+          country: ["fr", "Ireland"],
+          tech: ["TypeScript", "React.js", "unknown"],
+          emp: ["full_time", "internship"],
+          level: ["senior", "lead"],
+          exp: ["2-5", "8-plus"],
           job: JOB_1,
         },
-        {
-          companyIds: [COMPANY_1],
-          countries: ["FR", "IE"],
-          technologies: ["typescript", "react"],
-        },
+        { companies: [COMPANY_1, COMPANY_2] },
       ),
     ).toEqual({
+      ...createEmptyJobFilters(),
       q: "Engineer",
+      role: "Data Engineer",
       scopes: ["worldwide", "hybrid"],
-      companyIds: [COMPANY_1],
+      companySlugs: ["fixture-northwind", "fixture-acme-cloud"],
       countries: ["FR", "IE"],
       technologies: ["typescript", "react"],
-      employmentType: "full_time",
-      seniority: "senior",
+      employmentTypes: ["full_time", "internship"],
+      seniorities: ["senior", "lead"],
+      experiences: ["2-5", "8-plus"],
       jobId: JOB_1,
     });
   });
 
-  it("caps and normalizes the search query", () => {
+  it("caps and normalizes the search query and role", () => {
     expect(parseSearchQuery("  Role  ")).toBe("Role");
     expect(parseSearchQuery("x".repeat(250))).toHaveLength(MAX_SEARCH_LENGTH);
     expect(parseSearchQuery("dev\u0000ops")).toBe("");
     expect(parseJobFilters({ q: ["duplicate", "duplicate"] }).q).toBe("");
+    expect(parseJobFilters({ role: "x".repeat(250) }).role).toHaveLength(
+      MAX_SEARCH_LENGTH,
+    );
   });
 
-  it("deduplicates repeated values and ignores unknown values", () => {
+  it("deduplicates repeated scope values and ignores unknown values", () => {
     expect(parseScopes(["worldwide", "WORLDWIDE", "moon", "hybrid"])).toEqual([
       "worldwide",
       "hybrid",
@@ -70,41 +75,48 @@ describe("parseJobFilters", () => {
     expect(parseScopes("moon")).toEqual([]);
   });
 
-  it("accepts only allowlisted companies", () => {
+  it("accepts allowlisted company slugs and display names", () => {
     expect(
-      parseCompanyIds([COMPANY_1, COMPANY_1, COMPANY_2], [COMPANY_1]),
-    ).toEqual([COMPANY_1]);
-    expect(parseCompanyIds("not-a-uuid")).toEqual([]);
-    expect(parseCompanyIds(COMPANY_1, [])).toEqual([]);
+      parseCompanySlugs(
+        ["fixture-northwind", "acme cloud", "Acme Cloud", "unknown"],
+        [COMPANY_1, COMPANY_2],
+      ),
+    ).toEqual(["fixture-northwind", "fixture-acme-cloud"]);
+    expect(parseCompanySlugs("fixture-northwind", [])).toEqual([]);
     expect(parseUuid(` ${JOB_1.toUpperCase()} `)).toBe(JOB_1);
   });
 
-  it("accepts ISO countries and rejects values outside the ISO list", () => {
+  it("accepts ISO codes and country names, and rejects unknown places", () => {
     expect(parseCountries("fr")).toEqual(["FR"]);
     expect(parseCountries(["fr", "FR", "ZZ", "1A"])).toEqual(["FR"]);
+    expect(parseCountries("France")).toEqual(["FR"]);
+    expect(parseCountries("Côte d’Ivoire")).toEqual(["CI"]);
     expect(parseCountries("XK")).toEqual([]);
     expect(parseCountries(["fr", "ie"], ["FR"])).toEqual(["FR"]);
-    expect(parseCountries("zz", [])).toEqual([]);
   });
 
-  it("normalizes technology slugs against the allowlist", () => {
+  it("normalizes technologies and drops unknown vocabulary", () => {
     expect(
       parseTechnologies(
-        ["TypeScript", "typescript", "c++", "bad slug"],
-        ["typescript"],
+        ["TypeScript", "typescript", "React.js", "node", "bad slug", "fortran"],
+        ["typescript", "react", "nodejs"],
       ),
-    ).toEqual(["typescript"]);
-    expect(parseTechnologies("x".repeat(41), ["x".repeat(41)])).toEqual([]);
+    ).toEqual(["typescript", "react", "nodejs"]);
+    expect(parseTechnologies("not-real")).toEqual([]);
   });
 
-  it("ignores unknown, duplicate, and unpublished type values", () => {
-    expect(parseEmploymentType("unknown")).toBeNull();
-    expect(parseEmploymentType(["full_time"])).toBeNull();
-    expect(parseEmploymentType("part_time")).toBe("part_time");
-    expect(parseSeniority("unknown")).toBeNull();
-    expect(parseSeniority("senior")).toBe("senior");
-    expect(parseSeniority(["lead"])).toBeNull();
-    expect(parseSeniority("bogus")).toBeNull();
+  it("parses multiple employment, seniority, and experience values", () => {
+    expect(parseEmploymentTypes(["full_time", "FULL_TIME", "unknown"])).toEqual([
+      "full_time",
+    ]);
+    expect(parseSeniorities(["senior", "lead", "bogus"])).toEqual([
+      "senior",
+      "lead",
+    ]);
+    expect(parseExperienceBands(["2-5", "8-plus", "moon"])).toEqual([
+      "2-5",
+      "8-plus",
+    ]);
   });
 
   it("ignores malformed and oversized values without throwing", () => {
@@ -126,54 +138,72 @@ describe("buildJobsHref", () => {
     const href = buildJobsHref({
       ...createEmptyJobFilters(),
       q: "Engineer",
+      role: "Data Engineer",
       scopes: ["hybrid", "worldwide"],
-      companyIds: [COMPANY_2, COMPANY_1],
+      companySlugs: ["fixture-acme-cloud", "fixture-northwind"],
       countries: ["IE", "FR"],
       technologies: ["react", "typescript"],
-      employmentType: "full_time",
-      seniority: "senior",
+      employmentTypes: ["internship", "full_time"],
+      seniorities: ["lead", "senior"],
+      experiences: ["8-plus", "2-5"],
       jobId: JOB_1,
     });
 
     expect(href).toBe(
-      `/jobs?q=Engineer&scope=worldwide&scope=hybrid&company=${COMPANY_1}&company=${COMPANY_2}&country=FR&country=IE&tech=react&tech=typescript&emp=full_time&level=senior&job=${JOB_1}`,
+      `/jobs?q=Engineer&role=Data+Engineer&scope=worldwide&scope=hybrid&company=fixture-acme-cloud&company=fixture-northwind&country=FR&country=IE&tech=react&tech=typescript&emp=full_time&emp=internship&level=senior&level=lead&exp=2-5&exp=8-plus&job=${JOB_1}`,
     );
   });
 
-  it("round-trips through the parser", () => {
+  it("round-trips repeated values through the parser", () => {
     const filters = parseJobFilters(
       {
-        scope: "worldwide",
-        company: COMPANY_1,
-        country: "FR",
-        tech: "react",
-        emp: "internship",
-        level: "internship",
+        q: "Engineer",
+        role: "Platform Engineer",
+        scope: ["worldwide", "region"],
+        company: ["fixture-northwind", "fixture-acme-cloud"],
+        country: ["FR", "IE"],
+        tech: ["react", "kubernetes"],
+        emp: ["internship", "full_time"],
+        level: ["internship", "senior"],
+        exp: ["under-2", "8-plus"],
         job: JOB_1,
       },
-      {
-        companyIds: [COMPANY_1],
-        countries: ["FR"],
-        technologies: ["react"],
-      },
+      { companies: [COMPANY_1, COMPANY_2] },
     );
 
-    expect(
-      parseJobFilters(
-        Object.fromEntries(new URL(hrefToUrl(buildJobsHref(filters))).searchParams),
-      ),
-    ).toEqual(filters);
+    const roundTripped = parseJobFilters(
+      paramsToObject(buildJobsHref(filters)),
+      { companies: [COMPANY_1, COMPANY_2] },
+    );
+    expect(canonical(roundTripped)).toEqual(canonical(filters));
   });
 
-  it("writes only the level parameter for seniority", () => {
-    const href = buildJobsHref({
-      ...createEmptyJobFilters(),
-      seniority: "lead",
-    });
-    expect(href).toBe("/jobs?level=lead");
+  it("writes a role without a free-text query", () => {
+    expect(
+      buildJobsHref({ ...createEmptyJobFilters(), role: "Lead Engineer" }),
+    ).toBe("/jobs?role=Lead+Engineer");
   });
 });
 
-function hrefToUrl(href: string): string {
-  return `http://localhost${href}`;
+function canonical(filters: ReturnType<typeof createEmptyJobFilters>) {
+  return {
+    ...filters,
+    scopes: [...filters.scopes].sort(),
+    companySlugs: [...filters.companySlugs].sort(),
+    countries: [...filters.countries].sort(),
+    technologies: [...filters.technologies].sort(),
+    employmentTypes: [...filters.employmentTypes].sort(),
+    seniorities: [...filters.seniorities].sort(),
+    experiences: [...filters.experiences].sort(),
+  };
+}
+
+function paramsToObject(href: string): Record<string, string | string[]> {
+  const url = new URL(`http://localhost${href}`);
+  const result: Record<string, string | string[]> = {};
+  for (const key of new Set(url.searchParams.keys())) {
+    const values = url.searchParams.getAll(key);
+    result[key] = values.length > 1 ? values : (values[0] ?? "");
+  }
+  return result;
 }

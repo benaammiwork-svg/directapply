@@ -35,14 +35,14 @@ export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
       className={cn(
         "job-row-enter group relative block w-full rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(10,18,34,0.03)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-brand/25 hover:shadow-[0_16px_34px_-28px_rgba(10,18,34,0.5)] focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:p-5",
         selected
-          ? "border-brand/35 bg-brand-soft/30 shadow-[0_14px_30px_-26px_rgba(29,78,216,0.55)]"
+          ? "border-mint-strong/30 bg-white shadow-[0_16px_32px_-28px_rgba(15,118,110,0.5)]"
           : "border-line/90",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-brand transition-opacity duration-200",
+          "absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-brand via-mint-strong to-violet transition-opacity duration-200",
           selected ? "opacity-100" : "opacity-0",
         )}
       />
@@ -64,7 +64,7 @@ export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
               className={cn(
                 "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border bg-white transition-[border-color,color] duration-200",
                 selected
-                  ? "border-brand/20 text-brand-strong"
+                  ? "border-mint-strong/25 text-mint-strong"
                   : "border-line text-ink-soft group-hover:border-brand/20 group-hover:text-brand",
               )}
             >

@@ -1,4 +1,5 @@
 import type { Database } from "./database.types";
+import { normalizeTechnology } from "./technologies";
 
 export type RemoteScope =
   | "worldwide"
@@ -62,6 +63,8 @@ export type JobListRow = Pick<
   | "seniority"
   | "technologies"
   | "country_codes"
+  | "experience_min_years"
+  | "experience_max_years"
 >;
 
 export type CompanyRow = Pick<
@@ -83,6 +86,9 @@ export type JobListItem = {
   seniority: Seniority | null;
   technologies: string[];
   countryCodes: string[];
+  firstSeenAt: string;
+  experienceMinYears: number | null;
+  experienceMaxYears: number | null;
 };
 
 export function isRemoteScope(value: string): value is RemoteScope {
@@ -119,6 +125,15 @@ export function getSafeApplyUrl(value: string): string | null {
   }
 }
 
+function validExperienceYear(value: number | null): number | null {
+  return typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 40
+    ? value
+    : null;
+}
+
 export function mapOpenJob(
   row: JobListRow,
   company: CompanyRow,
@@ -132,6 +147,23 @@ export function mapOpenJob(
       : null;
   const seniority =
     row.seniority && isSeniority(row.seniority) ? row.seniority : null;
+  let experienceMinYears = validExperienceYear(row.experience_min_years);
+  let experienceMaxYears = validExperienceYear(row.experience_max_years);
+  if (
+    experienceMinYears !== null &&
+    experienceMaxYears !== null &&
+    experienceMinYears > experienceMaxYears
+  ) {
+    experienceMinYears = null;
+    experienceMaxYears = null;
+  }
+  const technologies = [
+    ...new Set(
+      (row.technologies ?? [])
+        .map((technology) => normalizeTechnology(technology))
+        .filter((technology): technology is string => technology !== null),
+    ),
+  ];
 
   return {
     id: row.id,
@@ -145,7 +177,10 @@ export function mapOpenJob(
     applyUrl: getSafeApplyUrl(row.apply_url),
     employmentType,
     seniority,
-    technologies: [...(row.technologies ?? [])],
-    countryCodes: [...(row.country_codes ?? [])],
+    technologies,
+    countryCodes: [...new Set(row.country_codes ?? [])],
+    firstSeenAt: row.first_seen_at,
+    experienceMinYears,
+    experienceMaxYears,
   };
 }

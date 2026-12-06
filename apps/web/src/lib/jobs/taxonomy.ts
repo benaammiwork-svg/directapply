@@ -3,6 +3,7 @@ import type {
   RemoteScope,
   Seniority,
 } from "@directapply/db/jobs";
+import { getTechnologyLabel as getVocabularyTechnologyLabel } from "@directapply/db/technologies";
 
 import {
   getCountryFlag,
@@ -124,30 +125,6 @@ export function getTechnologyDotTone(slug: string): string {
   return TECHNOLOGY_DOT_TONES[hash % TECHNOLOGY_DOT_TONES.length] ?? "bg-brand";
 }
 
-const TECHNOLOGY_LABELS: Record<string, string> = {
-  aws: "AWS",
-  css: "CSS",
-  java: "Java",
-  javascript: "JavaScript",
-  kubernetes: "Kubernetes",
-  node: "Node.js",
-  postgresql: "PostgreSQL",
-  python: "Python",
-  react: "React",
-  spark: "Spark",
-  spring: "Spring",
-  sql: "SQL",
-  terraform: "Terraform",
-  typescript: "TypeScript",
-};
-
-export const TECHNOLOGY_SLUG_PATTERN =
-  /^[a-z0-9][a-z0-9+#.-]{0,39}$/;
-
-export function isTechnologySlug(value: string): boolean {
-  return TECHNOLOGY_SLUG_PATTERN.test(value);
-}
-
 export function getTechnologyLabel(slug: string): string {
-  return TECHNOLOGY_LABELS[slug] ?? slug;
+  return getVocabularyTechnologyLabel(slug) ?? slug;
 }

@@ -102,6 +102,8 @@ export type Database = {
           dedupe_key: string | null
           description_text: string | null
           employment_type: string | null
+          experience_max_years: number | null
+          experience_min_years: number | null
           external_id: string
           first_seen_at: string
           id: string
@@ -127,6 +129,8 @@ export type Database = {
           dedupe_key?: string | null
           description_text?: string | null
           employment_type?: string | null
+          experience_max_years?: number | null
+          experience_min_years?: number | null
           external_id: string
           first_seen_at?: string
           id?: string
@@ -151,6 +155,8 @@ export type Database = {
           dedupe_key?: string | null
           description_text?: string | null
           employment_type?: string | null
+          experience_max_years?: number | null
+          experience_min_years?: number | null
           external_id?: string
           first_seen_at?: string
           id?: string

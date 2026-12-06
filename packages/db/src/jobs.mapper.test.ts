@@ -19,8 +19,10 @@ const baseRow: JobListRow = {
   first_seen_at: "2026-01-04T12:00:00.000Z",
   employment_type: "full_time",
   seniority: "mid",
-  technologies: ["typescript", "react"],
-  country_codes: ["FR"],
+  technologies: ["typescript", "React", "node", "unknown"],
+  country_codes: ["FR", "FR"],
+  experience_min_years: 3,
+  experience_max_years: 5,
 };
 
 const company: CompanyRow = {
@@ -49,8 +51,11 @@ describe("mapOpenJob", () => {
       applyUrl: "https://example.com/careers/software-engineer",
       employmentType: "full_time",
       seniority: "mid",
-      technologies: ["typescript", "react"],
+      technologies: ["typescript", "react", "nodejs"],
       countryCodes: ["FR"],
+      firstSeenAt: "2026-01-04T12:00:00.000Z",
+      experienceMinYears: 3,
+      experienceMaxYears: 5,
     });
   });
 
@@ -63,6 +68,8 @@ describe("mapOpenJob", () => {
           seniority: null,
           technologies: [],
           country_codes: [],
+          experience_min_years: null,
+          experience_max_years: null,
         },
         company,
       ),
@@ -71,6 +78,8 @@ describe("mapOpenJob", () => {
       seniority: null,
       technologies: [],
       countryCodes: [],
+      experienceMinYears: null,
+      experienceMaxYears: null,
     });
   });
 
@@ -112,6 +121,18 @@ describe("mapOpenJob", () => {
       locationRaw: null,
       remoteScope: "unknown",
       remoteScopeLabel: "Not specified",
+    });
+  });
+
+  it("drops impossible experience ranges instead of inventing data", () => {
+    expect(
+      mapOpenJob(
+        { ...baseRow, experience_min_years: 8, experience_max_years: 2 },
+        company,
+      ),
+    ).toMatchObject({
+      experienceMinYears: null,
+      experienceMaxYears: null,
     });
   });
 
