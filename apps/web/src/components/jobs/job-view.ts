@@ -1,19 +1,15 @@
-export const POSTED_DATE_FALLBACK = "Date not published";
-
-const FALLBACK_MONOGRAM_TONE = "border-brand/10 bg-brand-soft text-brand-strong";
+const FALLBACK_MONOGRAM_TONE =
+  "border-brand/15 bg-brand-soft text-brand-strong";
 
 const MONOGRAM_TONES: readonly string[] = [
   FALLBACK_MONOGRAM_TONE,
-  "border-cyan-100 bg-cyan-50 text-cyan-800",
-  "border-emerald-100 bg-emerald-50 text-emerald-800",
-  "border-sky-100 bg-sky-50 text-sky-800",
-  "border-teal-100 bg-teal-50 text-teal-800",
+  "border-mint-strong/25 bg-mint-soft text-mint-strong",
+  "border-violet/25 bg-violet-soft text-violet-strong",
 ];
 
 /**
- * Builds a two-letter monogram from a company name. There is no logo column
- * in the public jobs view, so this is the only stable visual identity we can
- * derive without fetching a third-party asset.
+ * Builds a two-letter monogram from a company name. Logos are a small static
+ * registry; this is the honest fallback when a company has no mark.
  */
 export function getMonogramInitials(companyName: string): string {
   const words = companyName.trim().split(/\s+/).filter(Boolean);
@@ -47,22 +43,4 @@ export function getLocationLabel(
 ): string | null {
   const location = locationRaw?.trim();
   return location ? location : null;
-}
-
-/**
- * The current read model does not select posted_at yet, and every fixture row
- * is null. Keep the fallback explicit rather than inventing a relative date.
- */
-export function getPostedDateLabel(value: string | null | undefined): string {
-  if (!value) return POSTED_DATE_FALLBACK;
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return POSTED_DATE_FALLBACK;
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
 }

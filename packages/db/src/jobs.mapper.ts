@@ -8,6 +8,38 @@ export type RemoteScope =
   | "onsite"
   | "unknown";
 
+export type EmploymentType =
+  | "full_time"
+  | "part_time"
+  | "internship"
+  | "unknown";
+
+export type Seniority =
+  | "internship"
+  | "entry"
+  | "junior"
+  | "mid"
+  | "senior"
+  | "lead"
+  | "unknown";
+
+const EMPLOYMENT_TYPES: readonly EmploymentType[] = [
+  "full_time",
+  "part_time",
+  "internship",
+  "unknown",
+];
+
+const SENIORITIES: readonly Seniority[] = [
+  "internship",
+  "entry",
+  "junior",
+  "mid",
+  "senior",
+  "lead",
+  "unknown",
+];
+
 export const REMOTE_SCOPE_LABELS: Record<RemoteScope, string> = {
   worldwide: "Worldwide",
   region: "Region-specific",
@@ -26,25 +58,43 @@ export type JobListRow = Pick<
   | "location_raw"
   | "remote_scope"
   | "first_seen_at"
+  | "employment_type"
+  | "seniority"
+  | "technologies"
+  | "country_codes"
 >;
 
-export type CompanyNameRow = Pick<
+export type CompanyRow = Pick<
   Database["public"]["Tables"]["companies"]["Row"],
-  "id" | "name"
+  "id" | "name" | "slug"
 >;
 
 export type JobListItem = {
   id: string;
   title: string;
+  companyId: string;
   companyName: string;
+  companySlug: string;
   remoteScope: RemoteScope;
   remoteScopeLabel: string;
   locationRaw: string | null;
   applyUrl: string | null;
+  employmentType: EmploymentType | null;
+  seniority: Seniority | null;
+  technologies: string[];
+  countryCodes: string[];
 };
 
 export function isRemoteScope(value: string): value is RemoteScope {
   return Object.hasOwn(REMOTE_SCOPE_LABELS, value);
+}
+
+export function isEmploymentType(value: string): value is EmploymentType {
+  return EMPLOYMENT_TYPES.includes(value as EmploymentType);
+}
+
+export function isSeniority(value: string): value is Seniority {
+  return SENIORITIES.includes(value as Seniority);
 }
 
 export function getRemoteScopeLabel(value: string): string {
@@ -71,19 +121,31 @@ export function getSafeApplyUrl(value: string): string | null {
 
 export function mapOpenJob(
   row: JobListRow,
-  companyName: string,
+  company: CompanyRow,
 ): JobListItem {
   const remoteScope = isRemoteScope(row.remote_scope)
     ? row.remote_scope
     : "unknown";
+  const employmentType =
+    row.employment_type && isEmploymentType(row.employment_type)
+      ? row.employment_type
+      : null;
+  const seniority =
+    row.seniority && isSeniority(row.seniority) ? row.seniority : null;
 
   return {
     id: row.id,
     title: row.title,
-    companyName,
+    companyId: row.company_id,
+    companyName: company.name,
+    companySlug: company.slug,
     remoteScope,
     remoteScopeLabel: REMOTE_SCOPE_LABELS[remoteScope],
     locationRaw: row.location_raw?.trim() || null,
     applyUrl: getSafeApplyUrl(row.apply_url),
+    employmentType,
+    seniority,
+    technologies: [...(row.technologies ?? [])],
+    countryCodes: [...(row.country_codes ?? [])],
   };
 }

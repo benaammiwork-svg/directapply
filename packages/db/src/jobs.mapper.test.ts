@@ -5,6 +5,7 @@ import {
   getSafeApplyUrl,
   mapOpenJob,
   REMOTE_SCOPE_LABELS,
+  type CompanyRow,
   type JobListRow,
 } from "./jobs.mapper";
 
@@ -16,18 +17,88 @@ const baseRow: JobListRow = {
   location_raw: "Remote (Worldwide)",
   remote_scope: "worldwide",
   first_seen_at: "2026-01-04T12:00:00.000Z",
+  employment_type: "full_time",
+  seniority: "mid",
+  technologies: ["typescript", "react"],
+  country_codes: ["FR"],
+};
+
+const company: CompanyRow = {
+  id: baseRow.company_id,
+  name: "Northwind Labs",
+  slug: "fixture-northwind",
+};
+
+const otherCompany: CompanyRow = {
+  id: "00000000-0000-4000-8000-000000000003",
+  name: "Acme Cloud",
+  slug: "fixture-acme-cloud",
 };
 
 describe("mapOpenJob", () => {
   it("maps a database row to the jobs page view model", () => {
-    expect(mapOpenJob(baseRow, "Northwind Labs")).toEqual({
+    expect(mapOpenJob(baseRow, company)).toEqual({
       id: baseRow.id,
       title: "Software Engineer",
+      companyId: baseRow.company_id,
       companyName: "Northwind Labs",
+      companySlug: "fixture-northwind",
       remoteScope: "worldwide",
       remoteScopeLabel: "Worldwide",
       locationRaw: "Remote (Worldwide)",
       applyUrl: "https://example.com/careers/software-engineer",
+      employmentType: "full_time",
+      seniority: "mid",
+      technologies: ["typescript", "react"],
+      countryCodes: ["FR"],
+    });
+  });
+
+  it("keeps unpublished attributes null and empty arrays empty", () => {
+    expect(
+      mapOpenJob(
+        {
+          ...baseRow,
+          employment_type: null,
+          seniority: null,
+          technologies: [],
+          country_codes: [],
+        },
+        company,
+      ),
+    ).toMatchObject({
+      employmentType: null,
+      seniority: null,
+      technologies: [],
+      countryCodes: [],
+    });
+  });
+
+  it("keeps published unknown values instead of converting them to null", () => {
+    expect(
+      mapOpenJob(
+        {
+          ...baseRow,
+          employment_type: "unknown",
+          seniority: "unknown",
+        },
+        company,
+      ),
+    ).toMatchObject({
+      employmentType: "unknown",
+      seniority: "unknown",
+    });
+  });
+
+  it("ignores an unexpected stored type", () => {
+    expect(
+      mapOpenJob(
+        { ...baseRow, employment_type: "unexpected", seniority: "bogus" },
+        company,
+      ),
+    ).toMatchObject({
+      employmentType: null,
+      seniority: null,
     });
   });
 
@@ -35,7 +106,7 @@ describe("mapOpenJob", () => {
     expect(
       mapOpenJob(
         { ...baseRow, location_raw: "   ", remote_scope: "moon" },
-        "Acme Cloud",
+        otherCompany,
       ),
     ).toMatchObject({
       locationRaw: null,
@@ -76,7 +147,7 @@ describe("getSafeApplyUrl", () => {
 
   it("does not expose an unsafe apply URL in the view model", () => {
     expect(
-      mapOpenJob({ ...baseRow, apply_url: "javascript:alert(1)" }, "Northwind Labs")
+      mapOpenJob({ ...baseRow, apply_url: "javascript:alert(1)" }, company)
         .applyUrl,
     ).toBeNull();
   });

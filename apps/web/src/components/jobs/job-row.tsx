@@ -1,12 +1,16 @@
 import type { JobListItem } from "@directapply/db/jobs";
 import { cn } from "@directapply/ui";
-import { ChevronRight, Globe2, MapPin } from "lucide-react";
+import { ChevronRight, Globe2 } from "lucide-react";
 
 import {
-  getLocationLabel,
-  getMonogramInitials,
-  getMonogramTone,
-} from "./job-view";
+  getEmploymentTypeLabel,
+  getSeniorityLabel,
+  getSeniorityTone,
+  getTechnologyDotTone,
+  getTechnologyLabel,
+} from "@/lib/jobs/taxonomy";
+
+import { CompanyLogo } from "./company-logo";
 
 type JobRowProps = {
   job: JobListItem;
@@ -16,7 +20,11 @@ type JobRowProps = {
 };
 
 export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
-  const location = getLocationLabel(job.locationRaw);
+  const employmentLabel = getEmploymentTypeLabel(job.employmentType);
+  const seniorityLabel = getSeniorityLabel(job.seniority);
+  const visibleTechnologies = job.technologies.slice(0, 3);
+  const hiddenTechnologyCount =
+    job.technologies.length - visibleTechnologies.length;
 
   return (
     <button
@@ -27,7 +35,7 @@ export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
       className={cn(
         "job-row-enter group relative block w-full rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(10,18,34,0.03)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-brand/25 hover:shadow-[0_16px_34px_-28px_rgba(10,18,34,0.5)] focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:p-5",
         selected
-          ? "border-brand/35 bg-brand-soft/35 shadow-[0_14px_30px_-26px_rgba(29,78,216,0.55)]"
+          ? "border-brand/35 bg-brand-soft/30 shadow-[0_14px_30px_-26px_rgba(29,78,216,0.55)]"
           : "border-line/90",
       )}
     >
@@ -40,15 +48,7 @@ export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
       />
 
       <span className="flex items-start gap-3 sm:gap-4">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-xl border text-[12.5px] font-semibold tracking-[-0.02em] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]",
-            getMonogramTone(job.companyName),
-          )}
-        >
-          {getMonogramInitials(job.companyName)}
-        </span>
+        <CompanyLogo name={job.companyName} slug={job.companySlug} />
 
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-3">
@@ -78,17 +78,53 @@ export function JobRow({ job, index, selected, onSelect }: JobRowProps) {
             </span>
           </span>
 
-          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {location ? (
-              <span className="inline-flex items-center gap-1 text-[11px] leading-5 text-ink-soft">
-                <MapPin className="size-3.5 shrink-0 text-brand/70" aria-hidden="true" />
-                {location}
+          <span className="mt-3 flex flex-wrap items-center gap-1.5">
+            {seniorityLabel ? (
+              <span
+                className={cn(
+                  "inline-flex h-5 items-center rounded-full border px-2 text-[10.5px] font-semibold",
+                  getSeniorityTone(job.seniority ?? "unknown"),
+                )}
+              >
+                {seniorityLabel}
               </span>
             ) : null}
-            <span className="inline-flex h-5 items-center gap-1 rounded-full border border-line/80 bg-white/80 px-2 text-[10.5px] font-medium text-ink-soft">
+            {employmentLabel ? (
+              <span className="inline-flex h-5 items-center rounded-full border border-line/80 bg-white px-2 text-[10.5px] font-medium text-ink-soft">
+                {employmentLabel}
+              </span>
+            ) : null}
+            <span className="inline-flex h-5 items-center gap-1 rounded-full border border-line/80 bg-white px-2 text-[10.5px] font-medium text-ink-soft">
               <Globe2 className="size-3 shrink-0 text-brand/70" aria-hidden="true" />
               {job.remoteScopeLabel}
             </span>
+
+            {visibleTechnologies.map((technology) => (
+              <span
+                key={technology}
+                className="inline-flex h-5 items-center gap-1.5 rounded-md border border-line/70 bg-surface/80 px-1.5 text-[10px] font-medium tracking-[0.01em] text-ink-soft"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 shrink-0 rounded-full",
+                    getTechnologyDotTone(technology),
+                  )}
+                />
+                {getTechnologyLabel(technology)}
+              </span>
+            ))}
+            {hiddenTechnologyCount > 0 ? (
+              <span
+                className="inline-flex h-5 items-center rounded-md border border-line/70 bg-white px-1.5 text-[10px] font-medium text-ink-soft"
+                title={job.technologies
+                  .slice(3)
+                  .map(getTechnologyLabel)
+                  .join(", ")}
+              >
+                +{hiddenTechnologyCount}
+              </span>
+            ) : null}
           </span>
         </span>
       </span>

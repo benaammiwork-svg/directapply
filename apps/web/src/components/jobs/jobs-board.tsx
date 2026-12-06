@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import type { JobListItem } from "@directapply/db/jobs";
 import { cn } from "@directapply/ui";
 
@@ -10,34 +8,18 @@ import { JobRow } from "./job-row";
 
 type JobsBoardProps = {
   jobs: JobListItem[];
-  initialSelectedJobId: string | null;
+  selectedJobId: string | null;
+  onSelect: (jobId: string) => void;
 };
 
-export function JobsBoard({ jobs, initialSelectedJobId }: JobsBoardProps) {
-  const [selectedId, setSelectedId] = useState(
-    initialSelectedJobId ?? jobs[0]?.id ?? null,
-  );
+export function JobsBoard({ jobs, selectedJobId, onSelect }: JobsBoardProps) {
   const selectedJob =
-    jobs.find((job) => job.id === selectedId) ?? jobs[0] ?? null;
-
-  useEffect(() => {
-    if (!selectedId) return;
-
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("job") === selectedId) return;
-
-    url.searchParams.set("job", selectedId);
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `${url.pathname}${url.search}${url.hash}`,
-    );
-  }, [selectedId]);
+    jobs.find((job) => job.id === selectedJobId) ?? jobs[0] ?? null;
 
   if (!selectedJob) return null;
 
   return (
-    <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px] xl:gap-10">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
       <div className="min-w-0">
         <div className="relative pl-5">
           <span
@@ -65,7 +47,7 @@ export function JobsBoard({ jobs, initialSelectedJobId }: JobsBoardProps) {
                     job={job}
                     index={index}
                     selected={isSelected}
-                    onSelect={setSelectedId}
+                    onSelect={onSelect}
                   />
 
                   {isSelected ? (

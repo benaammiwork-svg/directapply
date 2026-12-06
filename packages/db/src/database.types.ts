@@ -98,8 +98,10 @@ export type Database = {
           apply_url: string
           closed_at: string | null
           company_id: string
+          country_codes: string[]
           dedupe_key: string | null
           description_text: string | null
+          employment_type: string | null
           external_id: string
           first_seen_at: string
           id: string
@@ -110,8 +112,10 @@ export type Database = {
           remote_scope: string
           salary_raw: string | null
           search_vector: unknown
+          seniority: string | null
           source_id: string
           status: string
+          technologies: string[]
           title: string
         }
         ComputedFields: never
@@ -119,8 +123,10 @@ export type Database = {
           apply_url: string
           closed_at?: string | null
           company_id: string
+          country_codes?: string[]
           dedupe_key?: string | null
           description_text?: string | null
+          employment_type?: string | null
           external_id: string
           first_seen_at?: string
           id?: string
@@ -131,16 +137,20 @@ export type Database = {
           remote_scope?: string
           salary_raw?: string | null
           search_vector?: never
+          seniority?: string | null
           source_id: string
           status?: string
+          technologies?: string[]
           title: string
         }
         Update: {
           apply_url?: string
           closed_at?: string | null
           company_id?: string
+          country_codes?: string[]
           dedupe_key?: string | null
           description_text?: string | null
+          employment_type?: string | null
           external_id?: string
           first_seen_at?: string
           id?: string
@@ -151,8 +161,10 @@ export type Database = {
           remote_scope?: string
           salary_raw?: string | null
           search_vector?: never
+          seniority?: string | null
           source_id?: string
           status?: string
+          technologies?: string[]
           title?: string
         }
         Relationships: [

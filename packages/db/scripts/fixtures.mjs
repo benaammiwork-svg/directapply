@@ -57,6 +57,10 @@ const jobs = [
     title: "Software Engineer",
     remoteScope: "worldwide",
     locationRaw: "Remote (Worldwide)",
+    employmentType: "full_time",
+    seniority: "mid",
+    technologies: ["typescript", "react", "node"],
+    countryCodes: [],
   },
   {
     companySlug: "fixture-northwind",
@@ -64,6 +68,10 @@ const jobs = [
     title: "Frontend Developer",
     remoteScope: "unknown",
     locationRaw: null,
+    employmentType: "internship",
+    seniority: "internship",
+    technologies: ["typescript", "react", "css"],
+    countryCodes: ["FR"],
   },
   {
     companySlug: "fixture-northwind",
@@ -71,6 +79,10 @@ const jobs = [
     title: "Platform Engineer",
     remoteScope: "country",
     locationRaw: "United Kingdom",
+    employmentType: "full_time",
+    seniority: "lead",
+    technologies: ["kubernetes", "terraform", "aws"],
+    countryCodes: ["GB"],
   },
   {
     companySlug: "fixture-acme-cloud",
@@ -78,6 +90,10 @@ const jobs = [
     title: "DevOps Engineer",
     remoteScope: "country",
     locationRaw: "Ireland",
+    employmentType: "full_time",
+    seniority: "senior",
+    technologies: ["kubernetes", "terraform", "aws"],
+    countryCodes: ["IE"],
   },
   {
     companySlug: "fixture-acme-cloud",
@@ -85,6 +101,10 @@ const jobs = [
     title: "Data Engineer",
     remoteScope: "worldwide",
     locationRaw: null,
+    employmentType: "full_time",
+    seniority: "entry",
+    technologies: ["python", "spark", "sql"],
+    countryCodes: [],
   },
   {
     companySlug: "fixture-hidden-corp",
@@ -92,8 +112,24 @@ const jobs = [
     title: "Backend Engineer",
     remoteScope: "unknown",
     locationRaw: "Remote",
+    employmentType: "full_time",
+    seniority: "junior",
+    technologies: ["java", "spring", "postgresql"],
+    countryCodes: ["US"],
   },
 ];
+
+const fixtureJobAttributes = new Map(
+  jobs.map((job) => [
+    job.slug,
+    {
+      employment_type: job.employmentType,
+      seniority: job.seniority,
+      technologies: job.technologies,
+      country_codes: job.countryCodes,
+    },
+  ]),
+);
 
 function unwrap(result, label) {
   if (result.error) {
@@ -174,6 +210,10 @@ async function seed() {
     remote_scope: job.remoteScope,
     salary_raw: null,
     posted_at: null,
+    employment_type: job.employmentType,
+    seniority: job.seniority,
+    technologies: job.technologies,
+    country_codes: job.countryCodes,
   }));
 
   unwrap(await admin.from("jobs").insert(jobRows).select("id"), "Job insert");
@@ -181,6 +221,39 @@ async function seed() {
   const counts = await fixtureCounts();
   console.log("Seed complete.");
   printCounts("Inserted fixture counts", counts);
+}
+
+async function enrich() {
+  const fixtureRows = unwrap(
+    await admin
+      .from("jobs")
+      .select("external_id")
+      .like("external_id", "fixture-%"),
+    "Fixture job read",
+  );
+
+  let updated = 0;
+
+  for (const row of fixtureRows) {
+    if (!row.external_id.startsWith("fixture-")) continue;
+
+    const attributes = fixtureJobAttributes.get(row.external_id);
+    if (!attributes) continue;
+
+    const result = unwrap(
+      await admin
+        .from("jobs")
+        .update(attributes)
+        .eq("external_id", row.external_id)
+        .like("external_id", "fixture-%")
+        .select("id"),
+      "Fixture job update",
+    );
+
+    updated += result.length;
+  }
+
+  console.log(updated);
 }
 
 async function unseed() {
@@ -227,10 +300,12 @@ const command = process.argv[2];
 try {
   if (command === "seed") {
     await seed();
+  } else if (command === "enrich") {
+    await enrich();
   } else if (command === "unseed") {
     await unseed();
   } else {
-    console.error("Usage: node scripts/fixtures.mjs <seed|unseed>");
+    console.error("Usage: node scripts/fixtures.mjs <seed|enrich|unseed>");
     process.exitCode = 1;
   }
 } catch (error) {
