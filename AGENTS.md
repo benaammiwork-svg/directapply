@@ -1,0 +1,1 @@
+This project keeps its project skills in `docs/skills/`. Read `docs/skills/project-rules.md` first, then read the skill that matches the task before changing anything: database work, fixtures, jobs UI, Cloudflare deployment, or review and reporting. This file contains no credentials, key values, or environment values.
