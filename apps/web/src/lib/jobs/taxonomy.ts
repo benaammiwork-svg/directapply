@@ -68,12 +68,12 @@ const SENIORITY_LABELS: Partial<Record<Seniority, string>> = {
 };
 
 const SENIORITY_TONES: Record<Seniority, string> = {
-  internship: "border-mint-strong/25 bg-mint-soft text-mint-strong",
-  entry: "border-brand/20 bg-brand-soft text-brand-strong",
-  junior: "border-violet/25 bg-violet-soft text-violet-strong",
-  mid: "border-brand/40 bg-brand/10 text-brand-strong",
+  internship: "border-violet/20 bg-violet-soft text-violet-strong",
+  entry: "border-violet/20 bg-violet-soft text-violet-strong",
+  junior: "border-violet/30 bg-violet-soft text-violet-strong",
+  mid: "border-violet/30 bg-violet-soft text-violet-strong",
   senior: "border-violet/40 bg-violet/15 text-violet-strong",
-  lead: "border-ink/20 bg-surface text-ink",
+  lead: "border-violet/30 bg-violet-soft text-violet-strong",
   unknown: "border-line bg-surface text-ink-soft",
 };
 

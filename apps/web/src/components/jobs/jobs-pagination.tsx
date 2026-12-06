@@ -50,7 +50,7 @@ export function JobsPagination({
     <nav
       aria-label="Job pages"
       data-jobs-pagination
-      className="mt-4 flex justify-center"
+      className="mt-3 flex w-full justify-center"
     >
       <div className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-white p-1 shadow-[0_1px_2px_rgba(10,18,34,0.04)]">
         <PageLink
@@ -86,7 +86,7 @@ export function JobsPagination({
                   <span
                     aria-current="page"
                     aria-label={`Page ${item}, current page`}
-                    className="grid size-7 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white tabular-nums sm:size-8"
+                    className="grid size-7 place-items-center rounded-full bg-brand-strong text-[11px] font-semibold text-white tabular-nums sm:size-8"
                   >
                     {item}
                   </span>

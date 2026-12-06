@@ -86,15 +86,15 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
       aria-live="polite"
       aria-atomic="true"
       className={cn(
-        "job-panel-enter relative overflow-hidden rounded-2xl border border-line/90 bg-white shadow-[0_22px_54px_-38px_rgba(10,18,34,0.34),0_1px_2px_rgba(10,18,34,0.04)]",
-        variant === "panel" && "lg:rounded-3xl",
+        "relative overflow-hidden rounded-2xl border border-line/90 bg-white shadow-[0_22px_54px_-38px_rgba(10,18,34,0.34),0_1px_2px_rgba(10,18,34,0.04)]",
+        variant === "panel" && "lg:sticky lg:top-0 lg:max-h-full",
       )}
     >
       <span
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-brand via-mint to-violet"
       />
-      <div className="relative p-5 sm:p-6">
+      <div className="relative p-5">
         <div className="flex min-w-0 items-center gap-3">
           <CompanyLogo
             name={job.companyName}
@@ -108,17 +108,17 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
 
         <h2
           id={titleId}
-          className="mt-4 text-balance text-[1.42rem] leading-[1.14] font-semibold tracking-[-0.035em] text-ink sm:text-[1.55rem]"
+          className="mt-3.5 text-balance text-[1.35rem] leading-[1.14] font-semibold tracking-[-0.035em] text-ink sm:text-[1.48rem]"
         >
           {job.title}
         </h2>
 
-        <JobBadges job={job} size="panel" className="mt-3" />
+        <JobBadges job={job} size="panel" className="mt-2.5" />
 
         {facts.length > 0 ? (
           <dl
             className={cn(
-              "mt-5 grid gap-x-5 gap-y-3.5 border-y border-line/80 py-3.5",
+              "mt-3.5 grid gap-x-5 gap-y-3 border-y border-line/80 py-3",
               facts.length === 1 ? "grid-cols-1" : "grid-cols-2",
             )}
           >
@@ -139,26 +139,23 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
           <p
             data-job-tech-line
             aria-label={`Technologies: ${technologyLine}`}
-            className="mt-3.5 text-[11px] leading-[1.6] text-pretty text-ink-soft"
+            className="mt-3 text-[11px] leading-[1.55] text-pretty text-ink-soft"
           >
             {technologyLine}
           </p>
         ) : null}
 
         {description ? (
-          <div className="mt-4 border-t border-line/80 pt-4">
-            <h3 className="text-[9.5px] font-semibold tracking-[0.15em] text-ink-soft uppercase">
-              About this role
-            </h3>
+          <div className="mt-3 border-t border-line/80 pt-3">
             <DescriptionExcerpt text={description} id={descriptionId} />
           </div>
         ) : null}
 
         {applyHref ? (
-          <div className="mt-5">
+          <div className="mt-4">
             <Button
               asChild
-              className="group/apply h-11 w-full rounded-xl bg-ink px-5 text-[13px] font-semibold text-white shadow-[0_14px_26px_-18px_rgba(10,18,34,0.9)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-brand-strong hover:shadow-[0_18px_30px_-16px_rgba(29,78,216,0.7)] focus-visible:ring-4 focus-visible:ring-ring/40"
+              className="h-10 w-full rounded-xl bg-brand-strong px-5 text-[12.5px] font-semibold text-white shadow-[0_12px_24px_-18px_rgba(29,78,216,0.8)] transition-colors duration-150 hover:bg-brand focus-visible:ring-4 focus-visible:ring-ring/40"
             >
               <a
                 href={applyHref}
@@ -167,10 +164,7 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
                 aria-label={`Apply to ${job.title} at ${job.companyName} (opens in a new tab)`}
               >
                 Apply directly
-                <ArrowUpRight
-                  className="size-4 transition-transform duration-200 group-hover/apply:-translate-y-0.5 group-hover/apply:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </Button>
           </div>

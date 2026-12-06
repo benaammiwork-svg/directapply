@@ -350,8 +350,83 @@ export function JobsExplorer({
   }
 
   return (
-    <>
-      <div className="grid min-w-0 gap-6 xl:grid-cols-[280px_minmax(0,1fr)] xl:items-start xl:gap-8">
+    <div data-jobs-explorer className="flex min-h-0 flex-1 flex-col">
+      <div
+        data-jobs-fingerprint
+        className="jobs-fingerprint mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-line bg-white/80 px-3.5 py-2 shadow-[0_1px_2px_rgba(10,18,34,0.03)] backdrop-blur-sm"
+      >
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <p
+            data-jobs-summary
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="text-[11.5px] leading-5 font-medium text-ink-soft"
+          >
+            {getPageSummary(
+              filteredJobs.length,
+              filters.page,
+              JOBS_PAGE_SIZE,
+            )}
+          </p>
+          <button
+            ref={triggerRef}
+            type="button"
+            data-filters-trigger
+            aria-expanded={mobileOpen}
+            aria-controls="job-filters"
+            onClick={() => setMobileOpen(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[11.5px] font-semibold text-ink transition-colors hover:border-brand/25 focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none xl:hidden"
+          >
+            <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />
+            Filters
+            {activeCount > 0 ? (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white tabular-nums">
+                {activeCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Filter fingerprint"
+          className="flex w-full min-w-0 items-center gap-2.5 sm:w-auto sm:min-w-[260px] sm:max-w-[360px]"
+        >
+          <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em] text-ink-soft/55 uppercase">
+            Fingerprint
+          </span>
+          <span
+            aria-hidden="true"
+            className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface"
+          >
+            <span
+              className="block h-full rounded-full bg-gradient-to-r from-brand via-mint-strong to-violet"
+              style={{ width: `${matchPercent}%` }}
+            />
+          </span>
+          <span className="shrink-0 text-[9.5px] font-medium text-ink-soft/60 tabular-nums">
+            {filteredJobs.length} of {jobs.length}
+          </span>
+        </div>
+      </div>
+
+      <FilterPills
+        filters={filters}
+        facets={facets}
+        companyNames={companyNames}
+        onRemoveSearch={() => handleResetSection("search")}
+        onRemoveRole={() => handleSetRole(null)}
+        onRemoveScope={handleToggleScope}
+        onRemoveCompany={handleToggleCompany}
+        onRemoveCountry={handleToggleCountry}
+        onRemoveTechnology={handleToggleTechnology}
+        onRemoveEmployment={handleToggleEmployment}
+        onRemoveSeniority={handleToggleSeniority}
+        onClearAll={handleClearAll}
+      />
+
+      <div data-jobs-layout className="jobs-layout mt-3 grid min-h-0 flex-1 grid-cols-1 gap-6">
         <aside
           id="job-filters"
           aria-label="Job filters"
@@ -359,7 +434,7 @@ export function JobsExplorer({
           aria-modal={mobileOpen ? true : undefined}
           data-job-filters
           data-mobile-open={mobileOpen ? "true" : "false"}
-          className="hidden min-w-0 xl:sticky xl:top-4 xl:block xl:self-start"
+          className="jobs-sidebar hidden min-h-0 min-w-0 xl:block"
         >
           <FilterPanel
             filters={filters}
@@ -391,87 +466,9 @@ export function JobsExplorer({
           onClick={closeMobileFilters}
         />
 
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3 xl:hidden">
-            <button
-              ref={triggerRef}
-              type="button"
-              data-filters-trigger
-              aria-expanded={mobileOpen}
-              aria-controls="job-filters"
-              onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-[12px] font-semibold text-ink shadow-[0_1px_2px_rgba(10,18,34,0.03)] transition-colors hover:border-brand/25 focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none"
-            >
-              <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />
-              Filters
-              {activeCount > 0 ? (
-                <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-ink px-1 text-[9.5px] font-bold text-white tabular-nums">
-                  {activeCount}
-                </span>
-              ) : null}
-            </button>
-          </div>
-
-          <div className="mt-3 flex flex-col gap-3 border-b border-line pb-3.5 xl:mt-0 sm:flex-row sm:items-end sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-ink">
-                Latest open roles
-              </h2>
-              <p
-                data-jobs-summary
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                className="mt-1 text-[12px] leading-5 font-medium text-ink-soft"
-              >
-                {getPageSummary(
-                  filteredJobs.length,
-                  filters.page,
-                  JOBS_PAGE_SIZE,
-                )}
-              </p>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Filter fingerprint"
-              className="flex w-full shrink-0 items-center gap-2.5 sm:w-[260px]"
-            >
-              <span className="shrink-0 text-[9px] font-semibold tracking-[0.12em] text-ink-soft/55 uppercase">
-                Fingerprint
-              </span>
-              <span
-                aria-hidden="true"
-                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface"
-              >
-                <span
-                  className="block h-full rounded-full bg-gradient-to-r from-brand via-mint-strong to-violet transition-[width] duration-300 motion-reduce:transition-none"
-                  style={{ width: `${matchPercent}%` }}
-                />
-              </span>
-              <span className="shrink-0 text-[9.5px] font-medium text-ink-soft/60 tabular-nums">
-                {filteredJobs.length} of {jobs.length}
-              </span>
-            </div>
-          </div>
-
-          <FilterPills
-            filters={filters}
-            facets={facets}
-            companyNames={companyNames}
-            onRemoveSearch={() => handleResetSection("search")}
-            onRemoveRole={() => handleSetRole(null)}
-            onRemoveScope={handleToggleScope}
-            onRemoveCompany={handleToggleCompany}
-            onRemoveCountry={handleToggleCountry}
-            onRemoveTechnology={handleToggleTechnology}
-            onRemoveEmployment={handleToggleEmployment}
-            onRemoveSeniority={handleToggleSeniority}
-            onClearAll={handleClearAll}
-          />
-
+        <div className="flex min-h-0 min-w-0 flex-col">
           {filteredJobs.length === 0 ? (
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(10,18,34,0.03)] sm:p-6">
+            <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(10,18,34,0.03)] sm:p-6">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-ink-soft">
                 <SearchX className="size-4.5" aria-hidden="true" />
               </span>
@@ -495,28 +492,26 @@ export function JobsExplorer({
               </div>
             </div>
           ) : (
-            <div className="mt-4">
-              <div key={filters.page} className="jobs-list-enter">
-                <JobsBoard
-                  jobs={pageJobs}
-                  selectedJobId={selectedId}
-                  page={filters.page}
-                  onSelect={handleSelectJob}
-                  pagination={
-                    <JobsPagination
-                      page={filters.page}
-                      total={filteredJobs.length}
-                      pageSize={JOBS_PAGE_SIZE}
-                      getPageHref={(page) => buildJobsHref({ ...filters, page }, null)}
-                      onPageChange={handlePageChange}
-                    />
-                  }
-                />
-              </div>
+            <div key={filters.page} className="jobs-list-enter flex min-h-0 flex-1 flex-col">
+              <JobsBoard
+                jobs={pageJobs}
+                selectedJobId={selectedId}
+                page={filters.page}
+                onSelect={handleSelectJob}
+                pagination={
+                  <JobsPagination
+                    page={filters.page}
+                    total={filteredJobs.length}
+                    pageSize={JOBS_PAGE_SIZE}
+                    getPageHref={(page) => buildJobsHref({ ...filters, page }, null)}
+                    onPageChange={handlePageChange}
+                  />
+                }
+              />
             </div>
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

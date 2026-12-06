@@ -79,17 +79,14 @@ export function FilterPanel({
       action="/jobs"
       aria-label="Filter jobs"
       onSubmit={onSubmit}
-      className="relative overflow-visible rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(10,18,34,0.03)]"
+      className="relative flex h-full flex-col overflow-visible rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(10,18,34,0.03)] xl:justify-between"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
         <div>
-          <p className="text-[9px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
-            Refine
-          </p>
-          <h2 className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-ink">
+          <h2 className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.02em] text-ink">
             Filters
             {activeCount > 0 ? (
-              <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-ink px-1.5 text-[9px] font-semibold text-white tabular-nums">
+              <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1.5 text-[9px] font-semibold text-white tabular-nums">
                 {activeCount}
               </span>
             ) : null}
@@ -112,7 +109,7 @@ export function FilterPanel({
             onClick={onCloseMobileFilters}
             data-filters-close
             aria-label="Close filters"
-            className="grid size-8 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none xl:hidden"
+            className="grid size-7 place-items-center rounded-full border border-line bg-white text-ink-soft transition-colors hover:text-ink focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none xl:hidden"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -280,9 +277,9 @@ function FilterSection({
   return (
     <section
       aria-labelledby={`${id}-filter-heading`}
-      className="border-b border-line py-2 last:border-b-0"
+      className="border-b border-line py-1.5 last:border-b-0"
     >
-      <div className="flex min-h-4 items-center justify-between gap-2">
+      <div className="flex min-h-3.5 items-center justify-between gap-2">
         <h3
           id={`${id}-filter-heading`}
           className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.15em] text-ink-soft uppercase"
@@ -327,15 +324,15 @@ function CheckboxGrid<T extends string>({
   onToggle: (value: T) => void;
 }) {
   return (
-    <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
+    <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5">
       {options.map((option) => {
         const checked = selected.includes(option.value);
         return (
           <label
             key={option.value}
             className={checked
-              ? "flex min-h-5 cursor-pointer items-center gap-1.5 rounded-md bg-brand-soft px-1.5 text-[10.5px] font-medium text-brand-strong focus-within:ring-2 focus-within:ring-ring/30"
-              : "flex min-h-5 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-[10.5px] text-ink transition-colors hover:bg-surface focus-within:bg-brand-soft/60 focus-within:ring-2 focus-within:ring-ring/30"}
+              ? "flex min-h-4.5 cursor-pointer items-center gap-1.5 rounded-md bg-brand-soft px-1.5 text-[10px] font-medium text-brand-strong focus-within:ring-2 focus-within:ring-ring/30"
+              : "flex min-h-4.5 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-[10px] text-ink transition-colors hover:bg-surface focus-within:bg-brand-soft/60 focus-within:ring-2 focus-within:ring-ring/30"}
           >
             <input
               type="checkbox"

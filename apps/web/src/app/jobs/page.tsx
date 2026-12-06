@@ -57,7 +57,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       </noscript>
 
       <header className="border-b border-line/80 bg-white">
-        <div className="mx-auto flex w-full max-w-[85rem] items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[84rem] items-center justify-between gap-4 px-5 py-3 sm:px-8 xl:px-12">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-lg px-1 py-1 transition-opacity hover:opacity-80 focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none"
@@ -79,27 +79,23 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         </div>
       </header>
 
-      <main id="main" className="jobs-page-main relative flex-1">
+      <main id="main" className="jobs-page-main relative flex min-h-0 flex-1 flex-col">
         <div aria-hidden="true" className="jobs-page-pattern" />
 
-        <div className="relative mx-auto w-full max-w-[85rem] px-5 pt-4 pb-4 sm:px-8 sm:pt-5 sm:pb-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="relative max-w-2xl">
-              <span
-                aria-hidden="true"
-                className="absolute -top-6 -left-4 -z-10 size-20 rounded-full border border-line/70 sm:size-28"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -top-1 -left-1 -z-10 size-10 rounded-full border border-mint-strong/20 sm:size-14"
-              />
+        <div className="jobs-page-container relative mx-auto flex min-h-0 w-full max-w-[84rem] flex-1 flex-col px-5 pt-3 pb-2 sm:px-8 sm:pt-3 sm:pb-2 xl:px-12 xl:pt-2 xl:pb-2">
+          <header
+            data-jobs-header
+            className="jobs-page-header relative flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+          >
+            <div className="relative min-w-0 max-w-2xl">
+              <span aria-hidden="true" className="jobs-title-arc" />
               <p className="text-[11px] font-semibold tracking-[0.16em] text-brand-strong uppercase">
                 Jobs
               </p>
-              <h1 className="mt-1.5 text-balance text-[2rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[2.35rem]">
+              <h1 className="mt-1 text-balance text-[1.95rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[2.3rem]">
                 Open <span className="text-gradient-brand">jobs</span>
               </h1>
-              <p className="mt-2 max-w-xl text-pretty text-[13px] leading-5.5 text-ink-soft">
+              <p className="mt-1.5 max-w-xl text-pretty text-[12.5px] leading-5 text-ink-soft">
                 Roles from verified companies, each linking straight to the
                 employer&apos;s own application page.
               </p>
@@ -107,19 +103,19 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
             <div
               role="note"
-              className="flex max-w-md items-start gap-2.5 rounded-xl border border-line bg-white/80 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(10,18,34,0.03)] backdrop-blur-sm"
+              className="flex max-w-[18rem] items-start gap-2 rounded-xl border border-line bg-white/80 px-3 py-2 shadow-[0_1px_2px_rgba(10,18,34,0.03)] backdrop-blur-sm"
             >
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-violet-soft text-violet-strong">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-ink-soft">
                 <Info className="size-3" aria-hidden="true" />
               </span>
-              <p className="text-[11px] leading-4.5 text-ink-soft">
+              <p className="text-[10.5px] leading-4 text-ink-soft">
                 <span className="font-semibold text-ink">Sample data.</span>{" "}
                 Every company and job here is fictional fixture data.
               </p>
             </div>
-          </div>
+          </header>
 
-          <section className="mt-3 sm:mt-4" aria-label="Open roles">
+          <section className="mt-3 flex min-h-0 flex-1 flex-col" aria-label="Open roles">
             {loadFailed ? (
               <StateCard
                 tone="error"

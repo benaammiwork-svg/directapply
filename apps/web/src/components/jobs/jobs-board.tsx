@@ -25,34 +25,52 @@ export function JobsBoard({
   const selectedJob =
     jobs.find((job) => job.id === selectedJobId) ?? jobs[0] ?? null;
   const listRef = useRef<HTMLDivElement>(null);
-  const detailsRef = useRef<HTMLElement>(null);
-  const [detailsOverflowing, setDetailsOverflowing] = useState(false);
+  const [canScroll, setCanScroll] = useState(false);
+  const [atEnd, setAtEnd] = useState(true);
+  const [hasClippedCard, setHasClippedCard] = useState(false);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: 0 });
+    const node = listRef.current;
+    node?.scrollTo({ top: 0 });
   }, [page]);
 
   useEffect(() => {
-    const node = detailsRef.current;
+    const node = listRef.current;
     if (!node) return;
+    const scroller = node;
 
     function updateOverflow() {
-      if (!node) return;
-      setDetailsOverflowing(node.scrollHeight > node.clientHeight + 1);
+      const overflow = scroller.scrollHeight > scroller.clientHeight + 2;
+      const edge = scroller.getBoundingClientRect().bottom;
+      const clipped = Array.from(
+        scroller.querySelectorAll<HTMLElement>("[data-job-row]"),
+      ).some((row) => {
+        const rect = row.getBoundingClientRect();
+        return rect.top < edge && rect.bottom > edge + 1;
+      });
+      setCanScroll(overflow);
+      setHasClippedCard(clipped);
+      setAtEnd(
+        !overflow ||
+          scroller.scrollTop + scroller.clientHeight >=
+            scroller.scrollHeight - 2,
+      );
     }
 
     updateOverflow();
+    scroller.addEventListener("scroll", updateOverflow, { passive: true });
     const observer = new ResizeObserver(updateOverflow);
-    observer.observe(node);
-    const content = node.firstElementChild;
+    observer.observe(scroller);
+    const content = scroller.firstElementChild;
     if (content) observer.observe(content);
     window.addEventListener("resize", updateOverflow);
 
     return () => {
+      scroller.removeEventListener("scroll", updateOverflow);
       observer.disconnect();
       window.removeEventListener("resize", updateOverflow);
     };
-  }, [selectedJob?.id]);
+  }, [page, selectedJob?.id, jobs.length]);
 
   if (!selectedJob) return null;
 
@@ -93,56 +111,67 @@ export function JobsBoard({
   }
 
   return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0">
-        <div
-          ref={listRef}
-          data-jobs-list
-          onKeyDown={handleListKeyDown}
-          className="jobs-scroll max-h-none overflow-visible lg:overflow-y-auto lg:pr-1 lg:scrollbar-gutter-stable"
-        >
-          <ul className="space-y-3" aria-label="Open roles">
-            {jobs.map((job) => {
-              const isSelected = job.id === selectedJob.id;
+    <div
+      data-jobs-board
+      className="jobs-board grid min-h-0 min-w-0 grid-cols-1 gap-6"
+    >
+      <div
+        data-jobs-list
+        className="jobs-list-column flex min-h-0 min-w-0 flex-col"
+      >
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={listRef}
+            data-jobs-list-scroll
+            onKeyDown={handleListKeyDown}
+            className={cn(
+              "jobs-scroll jobs-list-scroll h-full min-h-0 overflow-y-auto overscroll-contain p-3",
+            )}
+          >
+            <ul className="space-y-3" aria-label="Open roles">
+              {jobs.map((job) => {
+                const isSelected = job.id === selectedJob.id;
 
-              return (
-                <li key={job.id}>
-                  <JobRow
-                    job={job}
-                    selected={isSelected}
-                    onSelect={onSelect}
-                  />
+                return (
+                  <li key={job.id}>
+                    <JobRow
+                      job={job}
+                      selected={isSelected}
+                      onSelect={onSelect}
+                    />
 
-                  {isSelected ? (
-                    <div
-                      data-job-inline-details
-                      className="mt-2.5 scroll-mt-4 lg:hidden"
-                    >
-                      <JobDetails
-                        key={selectedJob.id}
-                        job={selectedJob}
-                        variant="inline"
-                      />
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                    {isSelected ? (
+                      <div
+                        data-job-inline-details
+                        className="mt-3 lg:hidden"
+                      >
+                        <JobDetails
+                          key={selectedJob.id}
+                          job={selectedJob}
+                          variant="inline"
+                        />
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {canScroll && !atEnd && hasClippedCard ? (
+            <div aria-hidden="true" className="jobs-list-fade" />
+          ) : null}
         </div>
-        {pagination}
+
+        {pagination ? (
+          <div data-jobs-pagination-footer className="shrink-0">
+            {pagination}
+          </div>
+        ) : null}
       </div>
 
       <aside
-        ref={detailsRef}
         data-jobs-details
-        tabIndex={detailsOverflowing ? 0 : undefined}
-        className={cn(
-          "jobs-scroll hidden rounded-3xl lg:sticky lg:top-6 lg:block lg:max-h-[calc(100dvh-48px)] lg:overscroll-contain",
-          detailsOverflowing
-            ? "lg:overflow-y-auto lg:pr-1"
-            : "lg:overflow-y-hidden",
-        )}
+        className="jobs-details hidden min-h-0 min-w-0 lg:block"
       >
         <JobDetails
           key={selectedJob.id}

@@ -186,8 +186,8 @@ export function cleanTechnologyInput(value: string): string {
     .normalize("NFKC")
     .toLowerCase()
     .trim()
-    .replace(/^[\s"'`()\[\]{}<>.,;:!?]+/u, "")
-    .replace(/[\s"'`()\[\]{}<>.,;:!?]+$/u, "")
+    .replace(/^[\s"'`()[\]{}<>.,;:!?]+/u, "")
+    .replace(/[\s"'`()[\]{}<>.,;:!?]+$/u, "")
     .replace(/\s+/gu, " ");
 }
 

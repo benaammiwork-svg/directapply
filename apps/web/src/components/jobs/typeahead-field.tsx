@@ -129,7 +129,7 @@ export function TypeaheadField({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative mt-2", className)}
+      className={cn("relative mt-1.5", className)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setOpen(false);

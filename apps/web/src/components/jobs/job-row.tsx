@@ -27,11 +27,12 @@ export function JobRow({ job, selected, onSelect }: JobRowProps) {
       onClick={(event) => onSelect(job.id, event.detail > 0)}
       aria-pressed={selected}
       data-job-row
+      data-job-card
       className={cn(
-        "group relative flex min-h-[176px] w-full flex-col rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(10,18,34,0.03)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-brand/25 hover:shadow-[0_16px_34px_-28px_rgba(10,18,34,0.45)] focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:p-[18px]",
+        "group relative flex min-h-[176px] w-full flex-col rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(10,18,34,0.03)] transition-colors duration-150 focus-visible:ring-4 focus-visible:ring-ring/35 focus-visible:outline-none sm:p-[18px]",
         selected
-          ? "border-brand/30 bg-[#fcfeff] shadow-[0_14px_30px_-28px_rgba(37,99,235,0.45)] ring-1 ring-brand/10"
-          : "border-line/90",
+          ? "border-line/90 border-l-2 border-l-brand bg-white"
+          : "border-line/90 hover:border-brand/25",
       )}
     >
       <span className="flex min-w-0 items-center gap-2.5">
@@ -44,12 +45,7 @@ export function JobRow({ job, selected, onSelect }: JobRowProps) {
         </span>
         <span
           aria-hidden="true"
-          className={cn(
-            "grid size-7 shrink-0 place-items-center rounded-full border bg-white transition-[border-color,color] duration-200",
-            selected
-              ? "border-brand/25 text-brand-strong"
-              : "border-line text-ink-soft/75 group-hover:border-brand/25 group-hover:text-brand-strong",
-          )}
+          className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-white text-ink-soft/75 transition-[border-color,color] duration-200 group-hover:border-brand/25 group-hover:text-brand-strong"
         >
           <ArrowUpRight className="size-3.5" />
         </span>
