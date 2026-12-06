@@ -9,7 +9,6 @@ import {
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import type { JobListItem } from "@directapply/db/jobs";
 import { SearchX, SlidersHorizontal } from "lucide-react";
 
 import {
@@ -27,6 +26,7 @@ import {
   getPageSummary,
   JOBS_PAGE_SIZE,
 } from "@/lib/jobs/pagination";
+import type { JobWithPosted } from "@/lib/jobs/posted";
 import { buildJobsHref, MAX_SEARCH_LENGTH } from "@/lib/jobs/query";
 import type { EmploymentFilterValue, SeniorityFilterValue } from "@/lib/jobs/taxonomy";
 
@@ -36,7 +36,7 @@ import { JobsBoard } from "./jobs-board";
 import { JobsPagination } from "./jobs-pagination";
 
 type JobsExplorerProps = {
-  jobs: JobListItem[];
+  jobs: JobWithPosted[];
   initialFilters: JobFilters;
   initialSelectedJobId: string | null;
 };
@@ -308,7 +308,6 @@ export function JobsExplorer({
     const current = latestRef.current;
     if (page === current.filters.page) return;
     commit({ ...current.filters, page });
-    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   return (
@@ -445,7 +444,7 @@ export function JobsExplorer({
             </div>
           </div>
         ) : (
-          <div key={filters.page} className="jobs-list-enter min-w-0">
+          <div className="min-w-0">
             <JobsBoard
               jobs={pageJobs}
               selectedJobId={selectedId}

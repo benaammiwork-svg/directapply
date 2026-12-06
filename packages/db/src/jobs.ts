@@ -30,7 +30,7 @@ const SUPABASE_KEY_NAMESPACE = "sb";
 export const MAX_OPEN_JOBS = 200;
 
 const JOB_COLUMNS =
-  "id,title,company_id,apply_url,location_raw,remote_scope,first_seen_at,employment_type,seniority,technologies,country_codes,experience_min_years,experience_max_years,description_text";
+  "id,title,company_id,apply_url,location_raw,remote_scope,posted_at,first_seen_at,employment_type,seniority,technologies,country_codes,experience_min_years,experience_max_years,description_text";
 
 type PublishableServerClient = ReturnType<typeof createPublishableServerClient>;
 
@@ -94,7 +94,8 @@ async function mapRows(
 /**
  * Reads the public jobs surface with the publishable key, so Postgres RLS is
  * exercised exactly as it is for a public visitor. No service-role client is
- * used here. Returns at most MAX_OPEN_JOBS rows, newest first.
+ * used here. Returns at most MAX_OPEN_JOBS rows, newest posted first, with
+ * rows that have no posted date last.
  */
 export async function listOpenJobs(): Promise<JobListItem[]> {
   const client = createPublishableServerClient();
@@ -103,6 +104,7 @@ export async function listOpenJobs(): Promise<JobListItem[]> {
     .from("jobs")
     .select(JOB_COLUMNS)
     .eq("status", "open")
+    .order("posted_at", { ascending: false, nullsFirst: false })
     .order("first_seen_at", { ascending: false })
     .order("id", { ascending: true })
     .limit(MAX_OPEN_JOBS);

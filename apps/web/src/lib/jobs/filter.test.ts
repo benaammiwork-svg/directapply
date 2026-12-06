@@ -26,6 +26,7 @@ function job(
     seniority: "mid",
     technologies: ["typescript"],
     countryCodes: [],
+    postedAt: null,
     firstSeenAt: "2026-01-04T12:00:00.000Z",
     experienceMinYears: 3,
     experienceMaxYears: 5,
@@ -105,6 +106,15 @@ describe("filterJobs", () => {
       "e",
     ]);
     expect(ids(filterJobs(JOBS, filters({ q: "acme" })))).toEqual(["c", "d"]);
+  });
+
+  it("preserves the supplied server order after filtering", () => {
+    const ordered = [JOBS[4], JOBS[0], JOBS[2]] as JobListItem[];
+    expect(ids(filterJobs(ordered, filters({ q: "engineer" })))).toEqual([
+      "e",
+      "a",
+      "c",
+    ]);
   });
 
   it("matches a role by word start", () => {

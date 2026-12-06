@@ -65,7 +65,7 @@ Visible only when content overflows.
 
 Row cards have four fixed slots, in this order:
 
-Top line: logo or monogram (32px), company name, and a decorative arrow icon on the right.
+Top line: logo or monogram (32px), company name, posted label, and a decorative arrow icon on the right. The posted label reads "Posted 3 hours ago" in muted small text and sits immediately before the arrow. Omit it when posted_at is null; never substitute first_seen_at or show a placeholder.
 Title: one line, medium weight, truncated with an ellipsis.
 Badges: at most three, in this order: employment type, seniority, remote scope. Only published values appear. Duplicate labels are suppressed. Unknown remote scope shows nothing. No dark filled badges.
 Footer: technologies as one muted line, at most three names followed by +N, aligned to the bottom of the card.
@@ -75,7 +75,7 @@ Details panel, in this order, omitting empty items:
 Company logo or monogram, and company name, on one row.
 Job title, large.
 Badge row, with the same duplicate rule.
-Facts as a two-column grid: Experience, Location, First seen. Omit each cell with no value. A lone cell spans the full width.
+Facts as a two-column grid: Experience, Location, Posted. Omit each cell with no value. A lone cell spans the full width. The Posted cell shows the relative value, for example "3 hours ago", with the absolute UTC date and time below it in muted text, for example "12 Oct 2026, 14:20 UTC". Omit the Posted cell when posted_at is null. "First seen" does not appear in the user interface.
 Technologies as one plain wrapped line separated by middle dots. No category headings, no pills, no dots, no borders.
 Description excerpt, following section 6.
 Apply button, full width, validated as http or https, with target="_blank" and rel="noopener noreferrer".
@@ -109,6 +109,9 @@ At 1024×768, the filter band is full width, the list and details start at the s
 No arrow buttons on any scrollbar.
 No "Not published" or "Not specified" text on the page.
 No duplicate labels in any row or panel.
+Each row with posted_at shows its posted label. Rows with null posted_at show no label and no placeholder.
+The list order is posted_at descending, with null posted_at last. Verify the first five titles against the database.
+The posted label never shows first_seen_at as its value. Verify this in code, not just visually.
 No horizontal overflow at 320, 390, 834, 1024, 1280, and 1440px.
 No console errors.
 Every screenshot was opened and described.
@@ -120,6 +123,16 @@ Full-length descriptions in row cards. The details panel may reveal the full tex
 Scroll regions inside the filter band or the job list on desktop.
 Pagination inside a scroll area.
 Generated or AI-written summaries.
-10. Reporting
+10. Pagination
+
+The pagination is a full-width bar, not a centred pill. Its width equals the list card width exactly.
+
+Previous sits on the left, the page numbers are centred, and Next sits on the right.
+
+On narrow widths, collapse to Previous, the current page and total, and Next, still spanning the full width.
+
+Keep the existing disabled, aria-current, and no-JavaScript link rules.
+
+11. Reporting
 
 For each check in section 8, report the measured value and whether it passed. List the screenshot filenames with one sentence each describing what the screenshot shows. If a check fails, say so. Do not write "0px crop" unless the screenshot confirms it.

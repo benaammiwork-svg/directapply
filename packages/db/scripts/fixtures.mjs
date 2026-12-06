@@ -778,6 +778,125 @@ async function enrich() {
   console.log(updated);
 }
 
+const NULL_POSTED_EXTERNAL_IDS = [
+  "fixture-mobile-engineer",
+  "fixture-technical-writer",
+  "fixture-data-platform-intern",
+];
+
+// Minutes before the run time. The set covers minutes, hours, days, weeks,
+// and four dates older than 35 days that render as absolute dates.
+const POSTED_OFFSET_MINUTES = [
+  2,
+  12,
+  18,
+  30,
+  47,
+  55,
+  2 * 60,
+  4 * 60 + 10,
+  7 * 60,
+  9 * 60,
+  12 * 60,
+  23 * 60,
+  24 * 60 + 40,
+  2 * 24 * 60 + 3 * 60,
+  3 * 24 * 60 + 12 * 60,
+  5 * 24 * 60 + 90,
+  6 * 24 * 60 + 10 * 60,
+  7 * 24 * 60 + 60,
+  10 * 24 * 60,
+  14 * 24 * 60 + 5 * 60,
+  17 * 24 * 60,
+  21 * 24 * 60,
+  28 * 24 * 60,
+  34 * 24 * 60 + 2 * 60,
+  40 * 24 * 60,
+  55 * 24 * 60,
+  70 * 24 * 60,
+  85 * 24 * 60,
+];
+
+async function setPosted() {
+  const fixtureRows = unwrap(
+    await admin
+      .from("jobs")
+      .select("id,external_id,posted_at")
+      .like("external_id", "fixture-%")
+      .order("external_id", { ascending: true }),
+    "Fixture job read for posted dates",
+  ).filter((row) => row.external_id.startsWith("fixture-"));
+
+  if (fixtureRows.length < 3) {
+    throw new Error("At least three fixture jobs are required to leave three without a posted date.");
+  }
+
+  const rowsByExternalId = new Map(
+    fixtureRows.map((row) => [row.external_id, row]),
+  );
+  const nullExternalIds = new Set(
+    NULL_POSTED_EXTERNAL_IDS.filter((externalId) =>
+      rowsByExternalId.has(externalId),
+    ),
+  );
+
+  for (const row of fixtureRows) {
+    if (nullExternalIds.size >= 3) break;
+    if (!nullExternalIds.has(row.external_id)) {
+      nullExternalIds.add(row.external_id);
+    }
+  }
+
+  const now = Date.now();
+  const datedRows = fixtureRows.filter(
+    (row) => !nullExternalIds.has(row.external_id),
+  );
+  let updated = 0;
+
+  for (const [index, row] of datedRows.entries()) {
+    const offsetMinutes =
+      POSTED_OFFSET_MINUTES[index % POSTED_OFFSET_MINUTES.length];
+    const postedAt = new Date(now - offsetMinutes * 60 * 1000).toISOString();
+    const result = unwrap(
+      await admin
+        .from("jobs")
+        .update({ posted_at: postedAt })
+        .eq("id", row.id)
+        .like("external_id", "fixture-%")
+        .select("id"),
+      "Fixture posted date update",
+    );
+    updated += result.length;
+  }
+
+  const nullIds = [...nullExternalIds];
+  if (nullIds.length > 0) {
+    unwrap(
+      await admin
+        .from("jobs")
+        .update({ posted_at: null })
+        .in("id", nullIds.map((externalId) => rowsByExternalId.get(externalId).id))
+        .like("external_id", "fixture-%")
+        .select("id"),
+      "Fixture posted date clear",
+    );
+  }
+
+  const nullResult = await admin
+    .from("jobs")
+    .select("id", { count: "exact", head: true })
+    .like("external_id", "fixture-%")
+    .is("posted_at", null);
+  if (nullResult.error) {
+    throw new Error(`Could not count fixture jobs without a posted date: ${nullResult.error.message}`);
+  }
+  const nullCount = nullResult.count ?? 0;
+
+  console.log(
+    `set-posted complete: updated=${updated}, null=${nullCount}`
+  );
+}
+
 async function unseed() {
   const deleted = {
     jobs: unwrap(
@@ -826,10 +945,14 @@ try {
     await seedMore();
   } else if (command === "enrich") {
     await enrich();
+  } else if (command === "set-posted") {
+    await setPosted();
   } else if (command === "unseed") {
     await unseed();
   } else {
-    console.error("Usage: node scripts/fixtures.mjs <seed|seed-more|enrich|unseed>");
+    console.error(
+      "Usage: node scripts/fixtures.mjs <seed|seed-more|enrich|set-posted|unseed>",
+    );
     process.exitCode = 1;
   }
 } catch (error) {

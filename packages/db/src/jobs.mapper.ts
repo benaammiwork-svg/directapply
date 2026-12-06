@@ -60,6 +60,7 @@ export type JobListRow = Pick<
   | "apply_url"
   | "location_raw"
   | "remote_scope"
+  | "posted_at"
   | "first_seen_at"
   | "employment_type"
   | "seniority"
@@ -88,6 +89,7 @@ export type JobListItem = {
   seniority: Seniority | null;
   technologies: string[];
   countryCodes: string[];
+  postedAt: string | null;
   firstSeenAt: string;
   experienceMinYears: number | null;
   experienceMaxYears: number | null;
@@ -177,6 +179,7 @@ export function mapOpenJob(
     seniority,
     technologies,
     countryCodes: [...new Set(row.country_codes ?? [])],
+    postedAt: row.posted_at,
     firstSeenAt: row.first_seen_at,
     experienceMinYears,
     experienceMaxYears,

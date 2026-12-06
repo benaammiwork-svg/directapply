@@ -1,4 +1,4 @@
-import type { JobListItem } from "@directapply/db/jobs";
+import type { JobWithPosted } from "@/lib/jobs/posted";
 import { cn } from "@directapply/ui";
 import { ArrowUpRight } from "lucide-react";
 
@@ -8,15 +8,15 @@ import { CompanyLogo } from "./company-logo";
 import { JobBadges } from "./job-badges";
 
 type JobRowProps = {
-  job: JobListItem;
+  job: JobWithPosted;
   selected: boolean;
   onSelect: (jobId: string, revealDetails: boolean) => void;
 };
 
 /**
- * A row is a four-slot card: company, title, badges, technologies. The
- * footer is pushed to the bottom so cards keep a stable reading rhythm even
- * when a badge slot is absent.
+ * A row is a four-slot card: company and posted time, title, badges,
+ * technologies. The footer is pushed to the bottom so cards keep a stable
+ * reading rhythm even when a badge slot is absent.
  */
 export function JobRow({ job, selected, onSelect }: JobRowProps) {
   const card = getJobCardModel(job);
@@ -43,6 +43,14 @@ export function JobRow({ job, selected, onSelect }: JobRowProps) {
         >
           {job.companyName}
         </span>
+        {job.posted ? (
+          <span
+            data-job-posted
+            className="shrink-0 whitespace-nowrap text-[10.5px] leading-4 font-medium text-ink-soft/75"
+          >
+            Posted {job.posted.relative}
+          </span>
+        ) : null}
         <span
           aria-hidden="true"
           className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-white text-ink-soft/75 transition-[border-color,color] duration-200 group-hover:border-brand/25 group-hover:text-brand-strong"

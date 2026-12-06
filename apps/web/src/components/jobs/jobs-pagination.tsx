@@ -50,9 +50,9 @@ export function JobsPagination({
     <nav
       aria-label="Job pages"
       data-jobs-pagination
-      className="mt-3 flex w-full justify-center"
+      className="mt-3 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(10,18,34,0.04)]"
     >
-      <div className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-white p-1 shadow-[0_1px_2px_rgba(10,18,34,0.04)]">
+      <div className="flex min-w-0 justify-start">
         <PageLink
           href={getPageHref(previousPage)}
           disabled={page <= 1}
@@ -60,9 +60,11 @@ export function JobsPagination({
           onClick={(event) => handleClick(event, previousPage)}
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Previous</span>
+          <span>Previous</span>
         </PageLink>
+      </div>
 
+      <div className="flex min-w-0 justify-center">
         <ul className="hidden items-center gap-0.5 sm:flex" aria-label="Pages">
           {items.map((item) => {
             if (typeof item !== "number") {
@@ -111,14 +113,16 @@ export function JobsPagination({
         >
           {page} / {pageCount}
         </span>
+      </div>
 
+      <div className="flex min-w-0 justify-end">
         <PageLink
           href={getPageHref(nextPage)}
           disabled={page >= pageCount}
           label="Next page"
           onClick={(event) => handleClick(event, nextPage)}
         >
-          <span className="hidden sm:inline">Next</span>
+          <span>Next</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
         </PageLink>
       </div>
@@ -140,7 +144,7 @@ function PageLink({
   children: ReactNode;
 }) {
   const className = cn(
-    "inline-flex h-8 items-center justify-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none",
+    "inline-flex h-8 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-none",
     disabled
       ? "cursor-not-allowed text-ink-soft/35"
       : "text-ink-soft hover:bg-brand-soft hover:text-brand-strong",

@@ -18,6 +18,7 @@
     "db:fixtures:seed": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs seed",
     "db:fixtures:seed-more": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs seed-more",
     "db:fixtures:enrich": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs enrich",
+    "db:fixtures:set-posted": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs set-posted",
     "db:fixtures:unseed": "node --env-file=../../apps/web/.env.local scripts/fixtures.mjs unseed"
   },
   "dependencies": {

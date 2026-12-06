@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import type { JobListItem } from "@directapply/db/jobs";
+import type { JobWithPosted } from "@/lib/jobs/posted";
 import { Button, cn } from "@directapply/ui";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-} from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, MapPin } from "lucide-react";
 
 import {
   formatTechnologyLine,
@@ -21,7 +16,7 @@ import { DescriptionExcerpt } from "./description-excerpt";
 import { JobBadges } from "./job-badges";
 
 type JobDetailsProps = {
-  job: JobListItem;
+  job: JobWithPosted;
   variant: "panel" | "inline";
 };
 
@@ -29,14 +24,9 @@ type FactItem = {
   key: string;
   label: string;
   value: string;
+  detail?: string;
   icon: typeof Clock3;
 };
-
-function formatFirstSeen(value: string): string | null {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
-}
 
 export function JobDetails({ job, variant }: JobDetailsProps) {
   const { location, countries } = getJobLocationDisplay(job);
@@ -44,7 +34,7 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
     job.experienceMinYears,
     job.experienceMaxYears,
   );
-  const firstSeen = formatFirstSeen(job.firstSeenAt);
+  const posted = job.posted;
   const locationDisplay =
     [location, countries.map((country) => country.name).join(", ")]
       .filter(Boolean)
@@ -68,11 +58,12 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
           icon: MapPin,
         }
       : null,
-    firstSeen
+    posted
       ? {
-          key: "first-seen",
-          label: "First seen",
-          value: firstSeen,
+          key: "posted",
+          label: "Posted",
+          value: posted.relative,
+          detail: posted.absolute,
           icon: CalendarDays,
         }
       : null,
@@ -135,6 +126,7 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
                 key={fact.key}
                 icon={fact.icon}
                 label={fact.label}
+                detail={fact.detail}
                 className={facts.length === 1 ? "col-span-1" : ""}
               >
                 {fact.value}
@@ -185,11 +177,13 @@ export function JobDetails({ job, variant }: JobDetailsProps) {
 function Fact({
   icon: Icon,
   label,
+  detail,
   className,
   children,
 }: {
   icon: typeof Clock3;
   label: string;
+  detail: string | undefined;
   className?: string;
   children: ReactNode;
 }) {
@@ -201,6 +195,14 @@ function Fact({
       </dt>
       <dd className="mt-1 text-[11.5px] leading-[1.45] font-medium text-pretty text-ink">
         {children}
+        {detail ? (
+          <span
+            data-job-posted-absolute
+            className="mt-0.5 block text-[9.5px] leading-4 font-normal text-ink-soft/75"
+          >
+            {detail}
+          </span>
+        ) : null}
       </dd>
     </div>
   );

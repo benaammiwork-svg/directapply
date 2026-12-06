@@ -9,6 +9,7 @@ import { LogoMark, Wordmark } from "@/components/logo";
 import { buildCompanyIndex } from "@/lib/jobs/company-index";
 import { filterJobs, resolveSelectedJobId } from "@/lib/jobs/filter";
 import { clampPage, getPageSlice } from "@/lib/jobs/pagination";
+import { addPostedDisplay } from "@/lib/jobs/posted";
 import { parseJobFilters, type JobSearchParams } from "@/lib/jobs/query";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +33,12 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
     loadFailed = true;
   }
 
-  const companyIndex = buildCompanyIndex(jobs);
+  const jobsWithPosted = addPostedDisplay(jobs, new Date());
+  const companyIndex = buildCompanyIndex(jobsWithPosted);
   const parsedFilters = parseJobFilters(rawSearchParams, {
     companies: companyIndex.map(({ slug, name }) => ({ slug, name })),
   });
-  const visibleJobs = filterJobs(jobs, parsedFilters);
+  const visibleJobs = filterJobs(jobsWithPosted, parsedFilters);
   const page = clampPage(parsedFilters.page, visibleJobs.length);
   const pageJobs = getPageSlice(visibleJobs, page);
   const selectedJobId = resolveSelectedJobId(
@@ -130,7 +132,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
               />
             ) : (
               <JobsExplorer
-                jobs={jobs}
+                jobs={jobsWithPosted}
                 initialFilters={initialFilters}
                 initialSelectedJobId={selectedJobId}
               />

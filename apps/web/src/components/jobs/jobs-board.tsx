@@ -1,13 +1,13 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
-import type { JobListItem } from "@directapply/db/jobs";
+import type { JobWithPosted } from "@/lib/jobs/posted";
 
 import { JobDetails } from "./job-details";
 import { JobRow } from "./job-row";
 
 type JobsBoardProps = {
-  jobs: JobListItem[];
+  jobs: JobWithPosted[];
   selectedJobId: string | null;
   onSelect: (jobId: string, revealDetails: boolean) => void;
   pagination?: ReactNode;

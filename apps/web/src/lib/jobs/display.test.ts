@@ -25,6 +25,7 @@ const baseJob: JobListItem = {
   seniority: "internship",
   technologies: [],
   countryCodes: [],
+  postedAt: null,
   firstSeenAt: "2026-01-04T12:00:00.000Z",
   experienceMinYears: null,
   experienceMaxYears: null,

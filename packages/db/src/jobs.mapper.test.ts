@@ -14,6 +14,7 @@ const baseRow: JobListRow = {
   apply_url: "https://example.com/careers/software-engineer",
   location_raw: "Remote (Worldwide)",
   remote_scope: "worldwide",
+  posted_at: "2026-01-02T09:30:00.000Z",
   first_seen_at: "2026-01-04T12:00:00.000Z",
   employment_type: "full_time",
   seniority: "mid",
@@ -51,11 +52,18 @@ describe("mapOpenJob", () => {
       seniority: "mid",
       technologies: ["typescript", "react", "nodejs"],
       countryCodes: ["FR"],
+      postedAt: "2026-01-02T09:30:00.000Z",
       firstSeenAt: "2026-01-04T12:00:00.000Z",
       experienceMinYears: 3,
       experienceMaxYears: 5,
       descriptionText: "Build the product.",
     });
+  });
+
+  it("keeps an absent posted date null instead of substituting first_seen_at", () => {
+    expect(
+      mapOpenJob({ ...baseRow, posted_at: null }, company),
+    ).toMatchObject({ postedAt: null });
   });
 
   it("keeps unpublished attributes null and empty arrays empty", () => {

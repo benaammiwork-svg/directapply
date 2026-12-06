@@ -87,10 +87,10 @@ function matchesAny<T>(values: readonly T[], selected: readonly T[]): boolean {
   return selected.length === 0 || values.some((value) => selected.includes(value));
 }
 
-export function filterJobs(
-  jobs: readonly JobListItem[],
+export function filterJobs<T extends JobListItem>(
+  jobs: readonly T[],
   filters: JobFilters,
-): JobListItem[] {
+): T[] {
   const query = filters.q.trim();
   const role = filters.role?.trim() ?? "";
 
