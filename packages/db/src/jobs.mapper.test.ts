@@ -5,7 +5,7 @@ import {
   mapOpenJob,
   type CompanyRow,
   type JobListRow,
-} from "./jobs.mapper";
+} from "./jobs.mapper.ts";
 
 const baseRow: JobListRow = {
   id: "00000000-0000-4000-8000-000000000001",

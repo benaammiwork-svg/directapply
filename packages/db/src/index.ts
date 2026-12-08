@@ -6,4 +6,4 @@
  *   @directapply/db/server
  *   @directapply/db/browser
  */
-export type { Database } from "./database.types";
+export type { Database } from "./database.types.ts";

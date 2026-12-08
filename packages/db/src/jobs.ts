@@ -3,20 +3,20 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getEnv } from "@directapply/config";
 
-import type { Database } from "./database.types";
+import type { Database } from "./database.types.ts";
 import {
   mapOpenJob,
   type CompanyRow,
   type JobListItem,
   type JobListRow,
-} from "./jobs.mapper";
+} from "./jobs.mapper.ts";
 
 export type {
   EmploymentType,
   JobListItem,
   RemoteScope,
   Seniority,
-} from "./jobs.mapper";
+} from "./jobs.mapper.ts";
 
 // Kept as a namespace so the new-key prefix can be enforced without embedding
 // a key-looking literal in the repository.
@@ -51,6 +51,29 @@ function createPublishableServerClient() {
       detectSessionInUrl: false,
     },
   });
+}
+
+/**
+ * Restricts a jobs query to employers that passed identity verification. The
+ * jobs table itself cannot join companies without losing RLS, so the verified
+ * ids are read first and the publishable client applies the same filter again.
+ */
+async function verifiedCompanyIds(
+  client: PublishableServerClient,
+  companyIds?: readonly string[],
+): Promise<string[]> {
+  if (companyIds?.length === 0) return [];
+
+  const base = client.from("companies").select("id").eq("verified", true);
+  const result = companyIds
+    ? await base.in("id", [...companyIds])
+    : await base;
+
+  if (result.error) {
+    throw new Error("Could not load verified companies.");
+  }
+
+  return (result.data ?? []).map((company) => company.id);
 }
 
 async function loadCompanies(
@@ -99,11 +122,13 @@ async function mapRows(
  */
 export async function listOpenJobs(): Promise<JobListItem[]> {
   const client = createPublishableServerClient();
+  const verifiedIds = await verifiedCompanyIds(client);
 
   const result = await client
     .from("jobs")
     .select(JOB_COLUMNS)
     .eq("status", "open")
+    .in("company_id", verifiedIds)
     .order("posted_at", { ascending: false, nullsFirst: false })
     .order("first_seen_at", { ascending: false })
     .order("id", { ascending: true })

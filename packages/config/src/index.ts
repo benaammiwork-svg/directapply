@@ -1,2 +1,2 @@
-export { envSchema, getEnv, parseEnv } from "./env";
-export type { Env, EnvSource } from "./env";
+export { envSchema, getEnv, parseEnv } from "./env.ts";
+export type { Env, EnvSource } from "./env.ts";

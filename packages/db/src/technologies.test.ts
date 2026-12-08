@@ -10,7 +10,7 @@ import {
   getTechnologyLabel,
   groupTechnologies,
   normalizeTechnology,
-} from "./technologies";
+} from "./technologies.ts";
 
 describe("technology vocabulary", () => {
   it("stays within the requested size and has unique slugs and labels", () => {

@@ -1,0 +1,27 @@
+{
+  "name": "@directapply/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "directapply-worker": "./dist/bin.js" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "lint": "eslint --config ../../eslint.config.mjs src test",
+    "test": "vitest run",
+    "sync": "tsc && node --env-file=../web/.env.local dist/bin.js sync",
+    "dry-run": "tsc && node --env-file=../web/.env.local dist/bin.js dry-run"
+  },
+  "dependencies": {
+    "@directapply/adapters": "workspace:*",
+    "@directapply/config": "workspace:*",
+    "@directapply/db": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "eslint": "^10",
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  }
+}

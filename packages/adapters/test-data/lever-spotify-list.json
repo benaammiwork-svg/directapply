@@ -1,0 +1,56 @@
+[
+  {
+    "id": "a7434f24-4a92-4771-9a5e-82d3f73da02f",
+    "text": "2027 Summer Internship, Research Scientist - PhD, Content Platform (London)",
+    "hostedUrl": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f",
+    "applyUrl": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply",
+    "workplaceType": "hybrid",
+    "country": "GB",
+    "categories": {
+      "commitment": "Internship",
+      "department": "Students",
+      "location": "London",
+      "team": "Students",
+      "allLocations": ["London"]
+    }
+  },
+  {
+    "id": "c71bde83-3569-4602-95ef-8bd438f24e56",
+    "text": "2027 Summer Internship, Research Scientist - PhD, Content Platform (New York City)",
+    "hostedUrl": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56",
+    "applyUrl": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56/apply",
+    "workplaceType": "remote",
+    "country": "US",
+    "categories": {
+      "commitment": "Permanent",
+      "location": "New York, NY",
+      "allLocations": ["New York, NY"]
+    }
+  },
+  {
+    "id": "b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
+    "text": "Accounting Analyst, Content Accounting",
+    "hostedUrl": "https://jobs.lever.co/spotify/b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
+    "applyUrl": "https://jobs.lever.co/spotify/b24fe5e5-dcb2-4238-a883-5fdb6bd404db/apply",
+    "workplaceType": "onsite",
+    "country": null,
+    "categories": {
+      "department": "Finance",
+      "location": "New York, NY",
+      "team": "Accounting",
+      "allLocations": ["New York, NY"]
+    }
+  },
+  {
+    "id": "e7f1ad5a-0cde-4c1b-ba0b-b8fcbde00304",
+    "text": "2027 Summer Internship, Research Scientist - PhD, Personalization (London)",
+    "hostedUrl": "https://jobs.lever.co/spotify/e7f1ad5a-0cde-4c1b-ba0b-b8fcbde00304",
+    "applyUrl": "https://jobs.lever.co/spotify/e7f1ad5a-0cde-4c1b-ba0b-b8fcbde00304/apply",
+    "country": "GB",
+    "categories": {
+      "commitment": "Short Term",
+      "location": "London",
+      "allLocations": ["London"]
+    }
+  }
+]

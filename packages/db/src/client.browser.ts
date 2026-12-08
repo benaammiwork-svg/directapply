@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-import type { Database } from "./database.types";
+import type { Database } from "./database.types.ts";
 
 // Kept as a namespace so the new-key prefix can be enforced without embedding
 // a key-looking literal in the repository.

@@ -262,17 +262,55 @@ importers:
         specifier: 4.171.0
         version: 4.171.0(@types/node@22.20.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1)))
 
-  packages/adapters:
-    devDependencies:
+  apps/worker:
+    dependencies:
+      '@directapply/adapters':
+        specifier: workspace:*
+        version: link:../../packages/adapters
       '@directapply/config':
         specifier: workspace:*
-        version: link:../config
+        version: link:../../packages/config
+      '@directapply/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
       eslint:
         specifier: ^10
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       typescript:
         specifier: ^5
         version: 5.9.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1))
+
+  packages/adapters:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@directapply/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      eslint:
+        specifier: ^10
+        version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1))
 
   packages/config:
     dependencies:

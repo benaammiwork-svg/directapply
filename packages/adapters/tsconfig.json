@@ -1,6 +1,11 @@
 {
-  "extends": "@directapply/config/tsconfig.base.json",
-  "include": [
-    "src/**/*.ts"
-  ]
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@directapply/config/tsconfig.base.json": ["../config/tsconfig.base.json"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

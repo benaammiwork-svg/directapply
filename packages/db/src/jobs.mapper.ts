@@ -1,5 +1,5 @@
-import type { Database } from "./database.types";
-import { normalizeTechnology } from "./technologies";
+import type { Database } from "./database.types.ts";
+import { normalizeTechnology } from "./technologies.ts";
 
 export type RemoteScope =
   | "worldwide"

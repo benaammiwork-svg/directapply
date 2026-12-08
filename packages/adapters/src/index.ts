@@ -52,4 +52,61 @@ export interface AtsAdapter {
   /** Extracts a single opaque job payload when the adapter supports detail. */
   parseDetail?(payload: unknown): unknown;
   readonly capabilities: AtsAdapterCapabilities;
+  /**
+   * Validates and maps a whole list response into rows that may be stored.
+   * Optional so the contract above stays unchanged for existing callers.
+   * Implementations never throw on a malformed payload: every rejected job is
+   * reported in the rejected list, and a caller must abandon the sync when
+   * that list is not empty.
+   */
+  normalizeList?(payload: unknown): AtsNormalizedResult;
 }
+
+/**
+ * A job field the store accepts. postedAt is the publication date the source
+ * itself reports, or null when the source reports none for this listing;
+ * callers must never fill it from observation time.
+ */
+export interface AtsNormalizedJob {
+  readonly externalId: string;
+  readonly title: string;
+  /** Exact https apply URL as given by the source. */
+  readonly applyUrl: string;
+  readonly locationRaw: string | null;
+  readonly remoteScope: AtsRemoteScope;
+  readonly employmentType: AtsEmploymentType;
+  /** ISO 8601 timestamp published by the source, or null. */
+  readonly postedAt: string | null;
+}
+
+export type AtsRemoteScope =
+  | "worldwide"
+  | "region"
+  | "country"
+  | "hybrid"
+  | "onsite"
+  | "unknown";
+
+export type AtsEmploymentType =
+  | "full_time"
+  | "part_time"
+  | "internship"
+  | "freelance"
+  | "unknown";
+
+/** One job that failed validation, reported instead of silently dropped. */
+export interface AtsRejectedJob {
+  /** Source identifier when it could be read, otherwise null. */
+  readonly externalId: string | null;
+  /** Zero-based position in the source list. */
+  readonly index: number;
+  readonly issues: readonly string[];
+}
+
+export interface AtsNormalizedResult {
+  readonly jobs: readonly AtsNormalizedJob[];
+  readonly rejected: readonly AtsRejectedJob[];
+}
+
+/** Implemented adapters, by `AtsAdapter.id`. */
+export { leverAdapter, normalizeLeverList } from "./lever.ts";

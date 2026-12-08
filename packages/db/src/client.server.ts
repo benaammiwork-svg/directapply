@@ -3,7 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getEnv } from "@directapply/config";
 
-import type { Database } from "./database.types";
+import type { Database } from "./database.types.ts";
 
 // Kept as a namespace so the new-key prefix can be enforced without embedding
 // a key-looking literal in the repository.
