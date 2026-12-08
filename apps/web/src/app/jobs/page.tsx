@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Inbox, Info, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Inbox, TriangleAlert } from "lucide-react";
 
 import { listOpenJobs, type JobListItem } from "@directapply/db/jobs";
 
@@ -100,19 +100,6 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
               <p className="mt-1.5 max-w-xl text-pretty text-[12.5px] leading-5 text-ink-soft">
                 Roles from verified companies, each linking straight to the
                 employer&apos;s own application page.
-              </p>
-            </div>
-
-            <div
-              role="note"
-              className="flex max-w-[18rem] items-start gap-2 rounded-xl border border-line bg-white/80 px-3 py-2 shadow-[0_1px_2px_rgba(10,18,34,0.03)] backdrop-blur-sm"
-            >
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-ink-soft">
-                <Info className="size-3" aria-hidden="true" />
-              </span>
-              <p className="text-[10.5px] leading-4 text-ink-soft">
-                <span className="font-semibold text-ink">Sample data.</span>{" "}
-                Every company and job here is fictional fixture data.
               </p>
             </div>
           </header>

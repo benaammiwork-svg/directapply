@@ -118,6 +118,7 @@ export interface JobRowUpsert {
   readonly remote_scope: string;
   readonly employment_type: string;
   readonly posted_at: string | null;
+  readonly description_text: string | null;
 }
 
 export interface UpsertCounts {

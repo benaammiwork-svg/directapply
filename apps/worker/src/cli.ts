@@ -167,6 +167,7 @@ async function main(argv: readonly string[]): Promise<number> {
           remote_scope: row.remoteScope,
           employment_type: row.employmentType,
           posted_at: row.postedAt,
+          description_text: row.description,
         })),
         seenAt,
       ),

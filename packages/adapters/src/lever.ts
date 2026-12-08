@@ -15,11 +15,41 @@ import {
  * Documented field names ("Get a list of job postings", README of
  * https://github.com/lever/postings-api, read 2026-12-07): id, text,
  * categories.location, categories.commitment, workplaceType, applyUrl,
- * country, hostedUrl. Nothing else is read.
+ * country, hostedUrl, descriptionPlain. Nothing else is read.
+ *
+ * descriptionPlain is the documented "Combined job description opening and
+ * body (as plaintext)". Only plain text is stored, capped at
+ * DESCRIPTION_MAX_CHARS and cut at a word boundary; the HTML variants are
+ * never read.
  *
  * The live list also carries createdAt, which the list documentation does not
  * define; it is not a documented publish date, so postedAt is always null.
  */
+
+/** Stored plain-text description cap. The page builds its own 240-char excerpt. */
+export const DESCRIPTION_MAX_CHARS = 4000;
+
+/**
+ * Collapses whitespace, trims, and cuts the plain-text description at the last
+ * word boundary inside the cap. Returns null when the source published nothing.
+ */
+export function toDescriptionExcerpt(
+  value: string | null | undefined,
+): string | null {
+  const normalized = (value ?? "").replace(/\s+/g, " ").trim();
+
+  if (normalized.length === 0) {
+    return null;
+  }
+  if (normalized.length <= DESCRIPTION_MAX_CHARS) {
+    return normalized;
+  }
+
+  const capped = normalized.slice(0, DESCRIPTION_MAX_CHARS);
+  const boundary = capped.lastIndexOf(" ");
+
+  return (boundary > 0 ? capped.slice(0, boundary) : capped).trimEnd();
+}
 
 const postingSchema = z.object({
   id: z.string().trim().min(1),
@@ -36,6 +66,8 @@ const postingSchema = z.object({
     })
     .nullish(),
   country: z.string().nullish(),
+  // "Combined job description opening and body (as plaintext)."
+  descriptionPlain: z.string().nullish(),
 });
 
 type Posting = z.infer<typeof postingSchema>;
@@ -96,6 +128,7 @@ function toNormalized(posting: Posting): AtsNormalizedJob {
     remoteScope: mapRemoteScope(posting.workplaceType),
     employmentType: mapEmploymentType(posting.categories?.commitment) ?? "unknown",
     postedAt: null,
+    description: toDescriptionExcerpt(posting.descriptionPlain),
   };
 }
 

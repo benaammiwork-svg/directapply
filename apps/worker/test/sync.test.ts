@@ -65,6 +65,7 @@ function job(id: string): NormalizedJob {
     remoteScope: "unknown",
     employmentType: "unknown",
     postedAt: null,
+    description: null,
   };
 }
 

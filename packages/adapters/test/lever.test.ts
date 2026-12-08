@@ -2,7 +2,14 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
-import { leverAdapter, mapEmploymentType, mapRemoteScope, normalizeLeverList } from "../src/lever.ts";
+import {
+  DESCRIPTION_MAX_CHARS,
+  leverAdapter,
+  mapEmploymentType,
+  mapRemoteScope,
+  normalizeLeverList,
+  toDescriptionExcerpt,
+} from "../src/lever.ts";
 
 async function recordedResponse(): Promise<unknown> {
   const raw = await readFile(
@@ -39,6 +46,7 @@ describe("normalizeLeverList on a recorded response", () => {
         remoteScope: "hybrid",
         employmentType: "internship",
         postedAt: null,
+        description: null,
       },
       {
         externalId: "c71bde83-3569-4602-95ef-8bd438f24e56",
@@ -49,6 +57,7 @@ describe("normalizeLeverList on a recorded response", () => {
         remoteScope: "unknown",
         employmentType: "unknown",
         postedAt: null,
+        description: null,
       },
       {
         externalId: "b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
@@ -59,6 +68,7 @@ describe("normalizeLeverList on a recorded response", () => {
         remoteScope: "onsite",
         employmentType: "unknown",
         postedAt: null,
+        description: null,
       },
       {
         externalId: "e7f1ad5a-0cde-4c1b-ba0b-b8fcbde00304",
@@ -69,6 +79,7 @@ describe("normalizeLeverList on a recorded response", () => {
         remoteScope: "unknown",
         employmentType: "unknown",
         postedAt: null,
+        description: null,
       },
     ]);
   });
@@ -185,3 +196,60 @@ describe("leverAdapter", () => {
     expect(leverAdapter.detect({ url: "not a url" })).toBe(false);
   });
 });
+
+describe("toDescriptionExcerpt", () => {
+  it("stores plain text under the cap unchanged after whitespace collapse", () => {
+    expect(toDescriptionExcerpt("  Build   the product.\n\nShip it.  ")).toBe(
+      "Build the product. Ship it.",
+    );
+  });
+
+  it("returns null when the source published no description", () => {
+    expect(toDescriptionExcerpt(undefined)).toBeNull();
+    expect(toDescriptionExcerpt(null)).toBeNull();
+    expect(toDescriptionExcerpt("")).toBeNull();
+    expect(toDescriptionExcerpt("   \n ")).toBeNull();
+  });
+
+  it("caps at a word boundary without exceeding the limit", () => {
+    const text = "alpha beta ".repeat(500);
+    const excerpt = toDescriptionExcerpt(text);
+
+    expect(excerpt).not.toBeNull();
+    expect(excerpt!.length).toBeLessThanOrEqual(DESCRIPTION_MAX_CHARS);
+    expect(text.trimEnd().startsWith(excerpt!)).toBe(true);
+    expect(excerpt!.endsWith("alpha")).toBe(true);
+    expect(excerpt!.length % 11).toBe(5);
+  });
+
+  it("keeps a single word longer than the cap whole", () => {
+    const word = "x".repeat(DESCRIPTION_MAX_CHARS + 50);
+    expect(toDescriptionExcerpt(word)).toBe("x".repeat(DESCRIPTION_MAX_CHARS));
+  });
+});
+
+describe("Lever descriptionPlain mapping", () => {
+  it("maps descriptionPlain to the stored description", () => {
+    const result = normalizeLeverList([
+      posting({ descriptionPlain: "We build the app.\n\nWe ship weekly." }),
+    ]);
+
+    expect(result.jobs[0]?.description).toBe("We build the app. We ship weekly.");
+  });
+
+  it("maps a missing descriptionPlain to null", () => {
+    expect(normalizeLeverList([posting({})]).jobs[0]?.description).toBeNull();
+    expect(
+      normalizeLeverList([posting({ descriptionPlain: null })]).jobs[0]?.description,
+    ).toBeNull();
+  });
+
+  it("never reads the HTML description fields", () => {
+    const result = normalizeLeverList([
+      posting({ description: "<p>HTML body</p>", descriptionBodyPlain: "body only" }),
+    ]);
+
+    expect(result.jobs[0]?.description).toBeNull();
+  });
+});
+

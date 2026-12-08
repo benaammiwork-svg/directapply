@@ -77,6 +77,11 @@ export interface AtsNormalizedJob {
   readonly employmentType: AtsEmploymentType;
   /** ISO 8601 timestamp published by the source, or null. */
   readonly postedAt: string | null;
+  /**
+   * Plain-text description excerpt exactly as the source published it, capped
+   * and cut at a word boundary. Never HTML, never rewritten.
+   */
+  readonly description: string | null;
 }
 
 export type AtsRemoteScope =

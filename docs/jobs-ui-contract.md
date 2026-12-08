@@ -17,7 +17,7 @@ Open each screenshot and write one plain sentence describing what is wrong, if a
 
 The page reads from top to bottom in this order:
 
-1. Header: eyebrow, title, subtitle, sample-data note. Full content width.
+1. Header: eyebrow, title, subtitle. Full content width.
 2. Results bar: the "Showing X to Y of Z roles" summary on the left and the fingerprint strip on the right, in one row across the full content width.
 3. Filter band: a full-width panel containing the same filters as before, in this order: Search, Country, Technology, Seniority, Employment type, Remote scope, Company. The band is in normal flow and is NOT sticky.
    - Row one: the typeahead fields (Search, Country, Technology, Company) in a four-column grid.
@@ -36,7 +36,7 @@ The header and the results bar span the full content width.
 The desktop stack is:
 
 ┌────────────────────────────────────────────────────────────────┐
-│ HEADER: eyebrow, title, subtitle, sample-data note            │
+│ HEADER: eyebrow, title, subtitle                               │
 ├────────────────────────────────────────────────────────────────┤
 │ RESULTS BAR: summary                          fingerprint     │
 ├────────────────────────────────────────────────────────────────┤

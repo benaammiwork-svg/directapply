@@ -27,6 +27,8 @@ export interface NormalizedJob {
   readonly remoteScope: string;
   readonly employmentType: string;
   readonly postedAt: string | null;
+  /** Plain-text description excerpt from the source, or null. */
+  readonly description: string | null;
 }
 
 export interface SyncStore {
